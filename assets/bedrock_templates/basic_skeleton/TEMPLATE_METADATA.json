@@ -6,7 +6,7 @@
   "templateFiles": [
     "BP/entities/skeleton.json",
     "BP/loot_tables/entities/skeleton.json",
-	"BP/loot_tables/entities/skeleton_gear.json"
+	"BP/loot_tables/entities/skeleton_gear.json",
     "RP/texts/en_US.lang",
     "RP/texts/languages.json",
     "RP/textures/entity/skeleton/skeleton.png",

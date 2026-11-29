@@ -1,6 +1,6 @@
 {
   "_notice": "App-specific reference only. Do not include this file in Minecraft packs.",
-  "kind": "basic_block",
+  "kind": "basic_geometric_block",
   "identifier": "rmstarter:basic_geometric_block",
   "displayName": "Sample Geometric Block",
   "templateFiles": [

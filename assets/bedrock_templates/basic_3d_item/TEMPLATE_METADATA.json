@@ -2,11 +2,11 @@
   "_notice": "App-specific reference only. Do not include this file in Minecraft packs.",
   "kind": "basic_3d_item",
   "identifier": "rmstarter:basic_3d_item",
-  "displayName": "Sample Block",
+  "displayName": "Sample 3D Item",
   "templateFiles": [
     "BP/items/basic_3d_item.item.json",
     "RP/animations/attachables/basic_3d_item.animation.json",
-    "RP/animations/basic_3d_item.attachable.json",
+    "RP/attachables/basic_3d_item.attachable.json",
     "RP/models/entity/attachable/basic_3d_item.geo.json",
     "RP/texts/en_US.lang",
     "RP/texts/languages.json",
@@ -19,5 +19,5 @@
     "RP/texts/languages.json",
     "RP/textures/item_texture.json"
   ],
-  "notes": "Use configured BP/RP source directories. Do not import manifests from this example when adding to an existing project."
+  "notes": "Merge language and atlas entries. Preserve existing manifests."
 }

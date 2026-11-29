@@ -1,0 +1,29 @@
+{
+	"format_version": 2,
+	"header": {
+		"name": "basic_vehicle",
+		"description": "basic_vehicle Behavior Pack",
+		"uuid": "381cafaf-7131-f24a-9603-d1f3181760ca",
+		"version": [1, 0, 0],
+		"min_engine_version": [1, 16, 0]
+	},
+	"metadata": {
+		"generated_with": {
+			"blockbench_entity_wizard": ["1.8.3"]
+		}
+	},
+	"modules": [
+		{
+			"description": "Behavior",
+			"version": [1, 0, 0],
+			"uuid": "fe9d0139-560a-0b7f-24ab-5e068cfc4fae",
+			"type": "data"
+		}
+	],
+	"dependencies": [
+		{
+			"uuid": "f273e125-a846-f623-aabd-f1ebefb2236c",
+			"version": [1, 0, 0]
+		}
+	]
+}

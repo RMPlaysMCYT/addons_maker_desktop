@@ -1,0 +1,23 @@
+{
+	"format_version": 2,
+	"header": {
+		"name": "basic_vehicle",
+		"description": "basic_vehicle Resource Pack",
+		"uuid": "f273e125-a846-f623-aabd-f1ebefb2236c",
+		"version": [1, 0, 0],
+		"min_engine_version": [1, 16, 0]
+	},
+	"metadata": {
+		"generated_with": {
+			"blockbench_entity_wizard": ["1.8.3"]
+		}
+	},
+	"modules": [
+		{
+			"description": "basic_vehicle",
+			"type": "resources",
+			"uuid": "a24b06cd-13f2-9f24-ea34-bcf35fdec48a",
+			"version": [1, 0, 0]
+		}
+	]
+}
