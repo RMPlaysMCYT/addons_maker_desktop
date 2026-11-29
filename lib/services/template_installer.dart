@@ -1,4 +1,3 @@
-// FUCK YOU TILL I put you in trypophobia state 
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -119,10 +118,213 @@ class TemplateInstaller {
         languageEntries['entity.$id.name'] = label;
         languageEntries['item.spawn_egg.entity.$id.name'] = 'Spawn $label';
 
-      default:
-        throw UnsupportedError(
-          'Only Basic Block, Basic Item and Basic Mob use this installer.',
+      case AddonTemplate.geometryBlock:
+        // A custom geometry block: model and texture are independent of the
+        // Basic Block's fixed full-cube workflow.
+        mainFile = p.join(bpPath, 'blocks', '$name.json');
+        final geometryReplacements = <String, String>{
+          'rmstarter:basic_geometric_block': id,
+          'geometry.basic_geometric_block': 'geometry.$ns.$name',
+          '"texture": "basic_geometric_block"': '"texture": "$alias"',
+        };
+        final blockBytes = await _loadJsonTemplate(
+          '$_assets/basic_geometric_block/BP/blocks/basic_geometric_block.block.json',
+          geometryReplacements,
+          // Preserve the sample's own 1.21.100 format version. Do not
+          // silently force it down to a project's older format version.
         );
+        newFiles[mainFile] = _withBlockDisplayName(
+          blockBytes,
+          'tile.$id.name',
+        );
+        newFiles[p.join(rpPath, 'models', 'blocks', '$name.geo.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_geometric_block/RP/models/blocks/basic_geometric_block.geo.json',
+          geometryReplacements,
+        );
+        newFiles[p.join(assetPath, 'blocks', ns, '$name.png')] =
+            await _loadAsset(
+          '$_assets/basic_geometric_block/RP/textures/blocks/basic_geometric_block.png',
+        );
+        await _mergeAtlas(
+          sharedFiles,
+          p.join(assetPath, 'terrain_texture.json'),
+          alias: alias,
+          texture: 'textures/blocks/$ns/$name',
+          atlas: 'atlas.terrain',
+        );
+        await _mergeJsonEntry(
+          sharedFiles,
+          p.join(rpPath, 'blocks.json'),
+          id,
+          {'sound': 'stone'},
+          defaults: {'format_version': '1.21.0'},
+        );
+        languageEntries['tile.$id.name'] = label;
+
+      case AddonTemplate.attachableItem:
+        mainFile = p.join(bpPath, 'items', '$name.json');
+        final attachableReplacements = <String, String>{
+          'rmstarter:basic_3d_item': id,
+          'geometry.basic_3d_item': 'geometry.$ns.$name',
+          'animation.basic_3d_item.': 'animation.$ns.$name.',
+          'textures/entity/attachable/basic_3d_item':
+              'textures/entity/attachable/$ns/$name',
+          '"basic_3d_item"': '"$alias"',
+        };
+        final itemBytes = await _loadJsonTemplate(
+          '$_assets/basic_3d_item/BP/items/basic_3d_item.item.json',
+          attachableReplacements,
+        );
+        newFiles[mainFile] = _withItemDisplayName(
+          itemBytes,
+          'item.$id.name',
+        );
+        newFiles[p.join(rpPath, 'attachables', '$name.attachable.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_3d_item/RP/attachables/basic_3d_item.attachable.json',
+          attachableReplacements,
+        );
+        newFiles[p.join(rpPath, 'models', 'entity', 'attachable', '$name.geo.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_3d_item/RP/models/entity/attachable/basic_3d_item.geo.json',
+          attachableReplacements,
+        );
+        newFiles[p.join(rpPath, 'animations', 'attachables', '$name.animation.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_3d_item/RP/animations/attachables/basic_3d_item.animation.json',
+          attachableReplacements,
+        );
+        newFiles[p.join(assetPath, 'entity', 'attachable', ns, '$name.png')] =
+            await _loadAsset(
+          '$_assets/basic_3d_item/RP/textures/entity/attachable/basic_3d_item.png',
+        );
+        newFiles[p.join(assetPath, 'items', ns, '$name.png')] =
+            await _loadAsset(
+          '$_assets/basic_3d_item/RP/textures/items/basic_3d_item.png',
+        );
+        await _mergeAtlas(
+          sharedFiles,
+          p.join(assetPath, 'item_texture.json'),
+          alias: alias,
+          texture: 'textures/items/$ns/$name',
+          atlas: 'atlas.items',
+        );
+        languageEntries['item.$id.name'] = label;
+
+      case AddonTemplate.skeletonMob:
+        // Adapt only the custom skeleton-specific resources. Humanoid
+        // animation references in the sample are vanilla dependencies.
+        // Avoid copying skeleton.animations.v1.0.json as-is: it defines
+        // global animation.humanoid.* identifiers that can collide.
+        mainFile = p.join(bpPath, 'entities', '$name.json');
+        final skeletonReplacements = <String, String>{
+          'loot_tables/entities/skeleton_gear.json':
+              'loot_tables/entities/$ns/${name}_gear.json',
+          'loot_tables/entities/skeleton.json':
+              'loot_tables/entities/$ns/$name.json',
+          'rmstarter:skeleton': id,
+          'geometry.skeleton.v1.8': 'geometry.$ns.$name',
+          'textures/entity/skeleton/skeleton': 'textures/entity/$ns/$name',
+          'controller.render.skeleton': 'controller.render.$ns.$name',
+          'controller.animation.skeleton.attack':
+              'controller.animation.$ns.$name.attack',
+          'animation.skeleton.attack': 'animation.$ns.$name.attack',
+          '"skeleton_egg"': '"${alias}_egg"',
+        };
+        newFiles[mainFile] = await _loadJsonTemplate(
+          '$_assets/basic_skeleton/BP/entities/skeleton.json',
+          skeletonReplacements,
+        );
+        newFiles[p.join(bpPath, 'loot_tables', 'entities', ns, '$name.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_skeleton/BP/loot_tables/entities/skeleton.json',
+          skeletonReplacements,
+        );
+        newFiles[p.join(bpPath, 'loot_tables', 'entities', ns, '${name}_gear.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_skeleton/BP/loot_tables/entities/skeleton_gear.json',
+          skeletonReplacements,
+        );
+        newFiles[p.join(rpPath, 'entity', '$name.entity.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_skeleton/RP/entity/skeleton.entity.json',
+          skeletonReplacements,
+        );
+        newFiles[p.join(rpPath, 'models', 'entity', '$name.geo.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_skeleton/RP/models/entity/skeleton.geo.json',
+          skeletonReplacements,
+        );
+        newFiles[p.join(rpPath, 'animations', '$name.animation.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_skeleton/RP/animations/skeleton.animation.json',
+          skeletonReplacements,
+        );
+        newFiles[p.join(rpPath, 'animation_controllers', '$name.animation_controllers.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_skeleton/RP/animation_controllers/skeleton.animation_controllers.json',
+          skeletonReplacements,
+        );
+        newFiles[p.join(rpPath, 'render_controllers', '$name.render_controllers.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_skeleton/RP/render_controllers/skeleton.render_controllers.json',
+          skeletonReplacements,
+        );
+        newFiles[p.join(assetPath, 'entity', ns, '$name.png')] =
+            await _loadAsset(
+          '$_assets/basic_skeleton/RP/textures/entity/skeleton/skeleton.png',
+        );
+        newFiles[p.join(assetPath, 'items', ns, 'egg_$name.png')] =
+            await _loadAsset(
+          '$_assets/basic_skeleton/RP/textures/items/egg_skeleton.png',
+        );
+        await _mergeAtlas(
+          sharedFiles,
+          p.join(assetPath, 'item_texture.json'),
+          alias: '${alias}_egg',
+          texture: 'textures/items/$ns/egg_$name',
+          atlas: 'atlas.items',
+        );
+        languageEntries['entity.$id.name'] = label;
+        languageEntries['item.spawn_egg.entity.$id.name'] = 'Spawn $label';
+
+      case AddonTemplate.vehicle:
+        mainFile = p.join(bpPath, 'entities', '$name.json');
+        final vehicleReplacements = <String, String>{
+          'rmstarter:basic_vehicle': id,
+          'geometry.basic_vehicle': 'geometry.$ns.$name',
+          'animation.basic_vehicle.drive': 'animation.$ns.$name.drive',
+          'textures/entity/basic_vehicle': 'textures/entity/$ns/$name',
+        };
+        newFiles[mainFile] = await _loadJsonTemplate(
+          '$_assets/basic_vehicle/BP/entities/basic_vehicle.behavior.json',
+          vehicleReplacements,
+        );
+        newFiles[p.join(rpPath, 'entity', '$name.entity.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_vehicle/RP/entity/basic_vehicle.entity.json',
+          vehicleReplacements,
+        );
+        newFiles[p.join(rpPath, 'models', 'entity', '$name.geo.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_vehicle/RP/models/entity/basic_vehicle.geo.json',
+          vehicleReplacements,
+        );
+        newFiles[p.join(rpPath, 'animations', '$name.animation.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_vehicle/RP/animations/basic_vehicle.animation.json',
+          vehicleReplacements,
+        );
+        newFiles[p.join(assetPath, 'entity', ns, '$name.png')] =
+            await _loadAsset(
+          '$_assets/basic_vehicle/RP/textures/entity/basic_vehicle.png',
+        );
+        languageEntries['entity.$id.name'] = label;
+        languageEntries['item.spawn_egg.entity.$id.name'] = 'Spawn $label';
+
+      default:
+        throw UnsupportedError('Unknown template: ${request.template}');
     }
 
     await _mergeLang(
@@ -171,9 +373,30 @@ class TemplateInstaller {
 
     return GeneratedTemplate(
       paths: [mainFile, ...planned.keys.where((path) => path != mainFile)],
-      isScaffold: request.template == AddonTemplate.basicMob,
-      notes: 'Created BP/RP files and merged en_US.lang without replacing unrelated entries.',
+      isScaffold: request.template.requiresFollowUp,
+      notes: 'Created BP/RP files and merged en_US.lang without replacing unrelated entries. Advanced entity presets may require in-game testing.',
     );
+  }
+
+  /// Insert/override item display key without depending on source JSON
+  /// whitespace or existing component order.
+  static Uint8List _withItemDisplayName(Uint8List bytes, String key) {
+    final data = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    final item = data['minecraft:item'] as Map<String, dynamic>;
+    final components = Map<String, dynamic>.from(item['components'] as Map);
+    components['minecraft:display_name'] = {'value': key};
+    item['components'] = components;
+    return _asJsonBytes(data);
+  }
+
+  /// Same localization patch for custom blocks.
+  static Uint8List _withBlockDisplayName(Uint8List bytes, String key) {
+    final data = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+    final block = data['minecraft:block'] as Map<String, dynamic>;
+    final components = Map<String, dynamic>.from(block['components'] as Map);
+    components['minecraft:display_name'] = key;
+    block['components'] = components;
+    return _asJsonBytes(data);
   }
 
   static Future<Uint8List> _loadAsset(String assetPath) async {

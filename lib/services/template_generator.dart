@@ -50,7 +50,7 @@ class TemplateGenerator {
 
     // Use the complete BP + RP installer for
     // the first three supported templates.
-    const basicTemplates = {
+    const bundledTemplates = {
       AddonTemplate.basicBlock,
       AddonTemplate.basicItem,
       AddonTemplate.basicMob,
@@ -60,7 +60,7 @@ class TemplateGenerator {
       AddonTemplate.vehicle,
     };
 
-    if (basicTemplates.contains(request.template)) {
+    if (bundledTemplates.contains(request.template)) {
       return const TemplateInstaller().install(request, bpPath: bp, rpPath: rp);
     }
 
