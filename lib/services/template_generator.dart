@@ -54,6 +54,10 @@ class TemplateGenerator {
       AddonTemplate.basicBlock,
       AddonTemplate.basicItem,
       AddonTemplate.basicMob,
+      AddonTemplate.geometryBlock,
+      AddonTemplate.attachableItem,
+      AddonTemplate.skeletonMob,
+      AddonTemplate.vehicle,
     };
 
     if (basicTemplates.contains(request.template)) {

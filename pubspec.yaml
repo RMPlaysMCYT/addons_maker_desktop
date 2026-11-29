@@ -75,23 +75,77 @@ dev_dependencies:
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
-flutter:
 
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
+flutter:
   uses-material-design: true
   assets:
+    # Basic Block
+    - assets/bedrock_templates/basic_block/
     - assets/bedrock_templates/basic_block/BP/blocks/
+    - assets/bedrock_templates/basic_block/RP/blocks.json
+    - assets/bedrock_templates/basic_block/RP/texts/
+    - assets/bedrock_templates/basic_block/RP/textures/
     - assets/bedrock_templates/basic_block/RP/textures/blocks/
-    
+
+    # Basic Geometric Block
+    - assets/bedrock_templates/basic_geometric_block/
+    - assets/bedrock_templates/basic_geometric_block/BP/blocks/
+    - assets/bedrock_templates/basic_geometric_block/RP/blocks.json
+    - assets/bedrock_templates/basic_geometric_block/RP/models/blocks/
+    - assets/bedrock_templates/basic_geometric_block/RP/texts/
+    - assets/bedrock_templates/basic_geometric_block/RP/textures/
+    - assets/bedrock_templates/basic_geometric_block/RP/textures/blocks/
+
+    # Basic Item
+    - assets/bedrock_templates/basic_item/
     - assets/bedrock_templates/basic_item/BP/items/
+    - assets/bedrock_templates/basic_item/RP/texts/
+    - assets/bedrock_templates/basic_item/RP/textures/
     - assets/bedrock_templates/basic_item/RP/textures/items/
 
+    # Basic 3D Item
+    - assets/bedrock_templates/basic_3d_item/
+    - assets/bedrock_templates/basic_3d_item/BP/items/
+    - assets/bedrock_templates/basic_3d_item/RP/animations/attachables/
+    - assets/bedrock_templates/basic_3d_item/RP/attachables/
+    - assets/bedrock_templates/basic_3d_item/RP/models/entity/attachable/
+    - assets/bedrock_templates/basic_3d_item/RP/texts/
+    - assets/bedrock_templates/basic_3d_item/RP/textures/
+    - assets/bedrock_templates/basic_3d_item/RP/textures/entity/attachable/
+    - assets/bedrock_templates/basic_3d_item/RP/textures/items/
+
+    # Basic Mob
+    - assets/bedrock_templates/basic_mob/
     - assets/bedrock_templates/basic_mob/BP/entities/
     - assets/bedrock_templates/basic_mob/RP/entity/
     - assets/bedrock_templates/basic_mob/RP/models/entity/
+    - assets/bedrock_templates/basic_mob/RP/texts/
     - assets/bedrock_templates/basic_mob/RP/textures/entity/
+
+    # Basic Skeleton
+    - assets/bedrock_templates/basic_skeleton/
+    - assets/bedrock_templates/basic_skeleton/BP/entities/
+    - assets/bedrock_templates/basic_skeleton/BP/loot_tables/entities/
+    - assets/bedrock_templates/basic_skeleton/RP/animation_controllers/
+    - assets/bedrock_templates/basic_skeleton/RP/animations/
+    - assets/bedrock_templates/basic_skeleton/RP/entity/
+    - assets/bedrock_templates/basic_skeleton/RP/models/entity/
+    - assets/bedrock_templates/basic_skeleton/RP/render_controllers/
+    - assets/bedrock_templates/basic_skeleton/RP/texts/
+    - assets/bedrock_templates/basic_skeleton/RP/textures/
+    - assets/bedrock_templates/basic_skeleton/RP/textures/items/
+    - assets/bedrock_templates/basic_skeleton/RP/textures/entity/skeleton/
+
+    # Basic Vehicle
+    - assets/bedrock_templates/basic_vehicle/
+    - assets/bedrock_templates/basic_vehicle/BP/entities/
+    - assets/bedrock_templates/basic_vehicle/RP/sounds.json
+    - assets/bedrock_templates/basic_vehicle/RP/animations/
+    - assets/bedrock_templates/basic_vehicle/RP/entity/
+    - assets/bedrock_templates/basic_vehicle/RP/models/entity/
+    - assets/bedrock_templates/basic_vehicle/RP/texts/
+    - assets/bedrock_templates/basic_vehicle/RP/textures/entity/
+
 
 
 
