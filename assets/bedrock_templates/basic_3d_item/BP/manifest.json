@@ -1,0 +1,29 @@
+{
+	"format_version": 2,
+	"header": {
+		"name": "Sample Mob",
+		"description": "Sample Mob Behavior Pack",
+		"uuid": "e5b9db90-e5aa-55b5-2e16-d60559bc947a",
+		"version": [1, 0, 0],
+		"min_engine_version": [1, 20, 0]
+	},
+	"metadata": {
+		"generated_with": {
+			"blockbench_item_wizard": ["1.2.4"]
+		}
+	},
+	"modules": [
+		{
+			"description": "Behavior",
+			"version": [1, 0, 0],
+			"uuid": "6722f926-ccc0-610f-7c10-e29aff637f09",
+			"type": "data"
+		}
+	],
+	"dependencies": [
+		{
+			"uuid": "976a28cb-6174-cd56-6049-b363b52f02d8",
+			"version": [1, 0, 0]
+		}
+	]
+}

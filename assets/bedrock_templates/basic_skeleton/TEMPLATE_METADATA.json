@@ -1,0 +1,25 @@
+{
+  "_notice": "App-specific reference only. Do not include this file in Minecraft packs.",
+  "kind": "basic_skeleton",
+  "identifier": "rmstarter:skeleton",
+  "displayName": "Skeleton Simple Mob",
+  "templateFiles": [
+    "BP/entities/skeleton.json",
+    "BP/loot_tables/entities/skeleton.json",
+	"BP/loot_tables/entities/skeleton_gear.json"
+    "RP/texts/en_US.lang",
+    "RP/texts/languages.json",
+    "RP/textures/entity/skeleton/skeleton.png",
+    "RP/entity/skeleton.json",
+    "RP/animations/skeleton.animation.json",
+    "RP/animations/skeleton.animation.v1.0.json",
+    "RP/models/entitiy/skeleton.json",
+    "RP/render_controllers/skeleton.json"
+  ],
+  "mergeInsteadOfOverwrite": [
+    "RP/textures/item_texture.json",
+    "RP/texts/en_US.lang",
+    "RP/texts/languages.json"
+  ],
+  "notes": "Use configured BP/RP source directories. Do not import manifests from this example when adding to an existing project."
+}

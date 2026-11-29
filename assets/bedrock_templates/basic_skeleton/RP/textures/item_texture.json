@@ -1,0 +1,10 @@
+// Do not copy this file directly into your resource pack as a starter; instead, use this file as a reference or to copy specific JSON snippets.
+{
+  "resource_pack_name": "rm_starter",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "skeleton_egg": {
+      "textures": "textures/items/egg_skeleton"
+    }
+  }
+}
