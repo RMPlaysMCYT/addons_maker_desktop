@@ -1,0 +1,26 @@
+{
+  "_notice": "App-specific metadata. Do not copy into Minecraft packs.",
+  "schemaVersion": 1,
+  "templateVersion": "1.0.0",
+  "kind": "basic_geometric_block",
+  "category": "blocks",
+  "identifier": "rmstarter:basic_geometric_block",
+  "displayName": "Sample Geometric Block",
+  "minecraftFormatVersion": "1.21.100",
+  "templateFiles": [
+    "BP/blocks/basic_geometric_block.block.json",
+    "RP/blocks.json",
+    "RP/models/blocks/basic_geometric_block.geo.json",
+    "RP/textures/blocks/basic_geometric_block.png",
+    "RP/textures/terrain_texture.json",
+    "RP/texts/en_US.lang",
+    "RP/texts/languages.json"
+  ],
+  "mergeInsteadOfOverwrite": [
+    "RP/blocks.json",
+    "RP/textures/terrain_texture.json",
+    "RP/texts/en_US.lang",
+    "RP/texts/languages.json"
+  ],
+  "notes": "Custom geometry block using an editable model. Rename geometry and texture identifiers when generating new blocks. Preserve project manifests."
+}
