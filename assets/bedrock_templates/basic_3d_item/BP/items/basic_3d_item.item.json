@@ -13,6 +13,9 @@
 			"minecraft:enchantable": {
 				"slot": "sword",
 				"value": 1
+			},
+			"minecraft:display_name": {
+			  "value": "item.rmstarter:basic_3d_item.name"
 			}
 		}
 	}
