@@ -1,4 +1,6 @@
 {
+	"resource_pack_name": "rm_starter",
+	"texture_name": "atlas.items",
 	"texture_data": {
 		"basic_3d_item": {
 			"textures": "textures/items/basic_3d_item.png"

@@ -10,11 +10,14 @@
     "RP/texts/en_US.lang",
     "RP/texts/languages.json",
     "RP/textures/entity/skeleton/skeleton.png",
-    "RP/entity/skeleton.json",
+    "RP/entity/skeleton.entity.json",
     "RP/animations/skeleton.animation.json",
-    "RP/animations/skeleton.animation.v1.0.json",
-    "RP/models/entitiy/skeleton.json",
-    "RP/render_controllers/skeleton.json"
+    "RP/animations/skeleton.animations.v1.0.json",
+    "RP/models/entity/skeleton.geo.json",
+    "RP/render_controllers/skeleton.render_controllers.json",
+	"RP/animation_controllers/skeleton.animation_controllers.json",
+	"RP/textures/items/egg_skeleton.png",
+	"RP/textures/item_texture.json"
   ],
   "mergeInsteadOfOverwrite": [
     "RP/textures/item_texture.json",

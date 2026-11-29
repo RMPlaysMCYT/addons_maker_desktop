@@ -2,7 +2,7 @@
   "_notice": "App-specific reference only. Do not include this file in Minecraft packs.",
   "kind": "basic_vehicle",
   "identifier": "rmstarter:basic_vehicle",
-  "displayName": "Sample Block",
+  "displayName": "Basic Vehicle",
   "templateFiles": [
     "BP/entities/basic_vehicle.behavior.json",
     "RP/sounds.json",

@@ -1,9 +1,9 @@
 {
 	"format_version": 2,
 	"header": {
-		"name": "basic_geometric_block2",
-		"description": "basic_geometric_block2 Resource Pack",
-		"uuid": "2004bda2-b08c-c736-ba74-8cdd69b27de6",
+		"name": "simple_block",
+		"description": "simple_block Resource Pack",
+		"uuid": "e8731730-9fcb-4583-d8e4-48e235c1d70c",
 		"version": [1, 0, 0],
 		"min_engine_version": [1, 16, 0]
 	},
@@ -14,15 +14,15 @@
 	},
 	"modules": [
 		{
-			"description": "basic_geometric_block2",
+			"description": "simple_block",
 			"type": "resources",
-			"uuid": "b019ba76-705f-d6a5-5aae-43c778c60697",
+			"uuid": "514aed13-6edc-b9cd-ba24-0d9635096c06",
 			"version": [1, 0, 0]
 		}
 	],
 	"dependencies": [
 		{
-			"uuid": "70ce6fa7-10f2-5ad6-f30a-e7c770b5beaf",
+			"uuid": "26e40de9-5965-a856-7bd9-66bebc569d8f",
 			"version": [1, 0, 0]
 		}
 	]

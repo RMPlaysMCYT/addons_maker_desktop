@@ -1,0 +1,29 @@
+{
+	"format_version": 2,
+	"header": {
+		"name": "basic_geometric_block2",
+		"description": "basic_geometric_block2 Resource Pack",
+		"uuid": "2004bda2-b08c-c736-ba74-8cdd69b27de6",
+		"version": [1, 0, 0],
+		"min_engine_version": [1, 16, 0]
+	},
+	"metadata": {
+		"generated_with": {
+			"blockbench_block_wizard": ["1.7.0"]
+		}
+	},
+	"modules": [
+		{
+			"description": "basic_geometric_block2",
+			"type": "resources",
+			"uuid": "b019ba76-705f-d6a5-5aae-43c778c60697",
+			"version": [1, 0, 0]
+		}
+	],
+	"dependencies": [
+		{
+			"uuid": "70ce6fa7-10f2-5ad6-f30a-e7c770b5beaf",
+			"version": [1, 0, 0]
+		}
+	]
+}

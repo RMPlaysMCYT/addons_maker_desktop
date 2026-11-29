@@ -1,0 +1,29 @@
+{
+	"format_version": 2,
+	"header": {
+		"name": "basic_geometric_block2",
+		"description": "basic_geometric_block2 Behavior Pack",
+		"uuid": "70ce6fa7-10f2-5ad6-f30a-e7c770b5beaf",
+		"version": [1, 0, 0],
+		"min_engine_version": [1, 16, 0]
+	},
+	"metadata": {
+		"generated_with": {
+			"blockbench_block_wizard": ["1.7.0"]
+		}
+	},
+	"modules": [
+		{
+			"description": "Behavior",
+			"version": [1, 0, 0],
+			"uuid": "54052438-cb1b-b10e-9d97-a2ed0bda31de",
+			"type": "data"
+		}
+	],
+	"dependencies": [
+		{
+			"uuid": "2004bda2-b08c-c736-ba74-8cdd69b27de6",
+			"version": [1, 0, 0]
+		}
+	]
+}
