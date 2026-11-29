@@ -2,10 +2,10 @@
   "_notice": "App-specific metadata. Do not copy into Minecraft packs.",
   "schemaVersion": 1,
   "templateVersion": "1.0.0",
-  "kind": "basic_geometric_block",
+  "kind": "basic_geometric_block_ct",
   "category": "blocks",
-  "identifier": "rmstarter:basic_geometric_block",
-  "displayName": "Sample Geometric Block",
+  "identifier": "rmstarter:basic_geometric_block_crafting_table",
+  "displayName": "Sample Geometric Block Crafting Table",
   "minecraftFormatVersion": "1.21.100",
   "templateFiles": [
     "BP/blocks/basic_geometric_block.block.json",

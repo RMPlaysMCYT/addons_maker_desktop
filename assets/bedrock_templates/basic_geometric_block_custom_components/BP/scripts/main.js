@@ -6,5 +6,5 @@ world.beforeEvents.worldInitialize.subscribe(({blockComponentRegistry})=>{
             const {player, block, face} = event;
             player?.sendMessage("Item Touched");
         }
-    })
-})
+    });
+});

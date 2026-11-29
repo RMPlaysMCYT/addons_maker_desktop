@@ -2,7 +2,7 @@
 	"format_version": "1.21.80",
 	"minecraft:block": {
 		"description": {
-			"identifier": "rmstarter:basic_geometric_block",
+			"identifier": "rmstarter:basic_geometric_block_crafting_table",
 			"menu_category": {
 				"category": "construction"
 			},
@@ -21,7 +21,7 @@
 			"minecraft:destructible_by_explosion": {
 				"explosion_resistance": 30
 			},
-			"minecraft:display_name": "tile.rmstarter:basic_geometric_block.name",
+			"minecraft:display_name": "tile.rmstarter:basic_geometric_block_crafting_table.name",
 			"minecraft:geometry": "geometry.basic_geometric_block",
 			"minecraft:material_instances": {
 				"*": {
