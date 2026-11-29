@@ -1,0 +1,58 @@
+{
+	"format_version": 2,
+	"header": {
+		"name": "simple_block_custom_components",
+		"description": "simple_block Behavior Pack",
+		"uuid": "26e40de9-5965-a856-7bd9-66bebc569d8f",
+		"version": [
+			1,
+			0,
+			0
+		],
+		"min_engine_version": [
+			1,
+			16,
+			0
+		]
+	},
+	"metadata": {
+		"generated_with": {
+			"blockbench_block_wizard": [
+				"1.7.0"
+			]
+		}
+	},
+	"modules": [
+		{
+			"description": "Behavior",
+			"version": [
+				1,
+				0,
+				0
+			],
+			"uuid": "2511693d-cff6-5e3e-2668-00304874f3cd",
+			"type": "data"
+		},
+		{
+			"uuid": "2511693d-cff6-5e3e-2668-00304874f3cc",
+			"version": "1.0.0",
+			"type": "script",
+			"language": "javascript",
+			"entry": "scripts/main.js"
+		}
+	],
+	"dependencies": [
+		{
+			"uuid": "e8731730-9fcb-4583-d8e4-48e235c1d70c",
+			"version": [
+				1,
+				0,
+				0
+			]
+		},
+		{
+			"module_name": "@minecraft/server",
+			"version": "1.19.0"
+		}
+	]
+}

@@ -21,7 +21,7 @@
 			"minecraft:destructible_by_explosion": {
 				"explosion_resistance": 30
 			},
-			"minecraft:display_name": "tile.rmstarter:basic_geometric_block.name"
+			"minecraft:display_name": "tile.rmstarter:basic_geometric_block.name",
 			"minecraft:geometry": "geometry.basic_geometric_block",
 			"minecraft:material_instances": {
 				"*": {

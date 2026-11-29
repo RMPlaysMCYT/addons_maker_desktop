@@ -1,0 +1,29 @@
+{
+	"format_version": 2,
+	"header": {
+		"name": "simple_block",
+		"description": "simple_block Resource Pack",
+		"uuid": "e8731730-9fcb-4583-d8e4-48e235c1d70c",
+		"version": [1, 0, 0],
+		"min_engine_version": [1, 16, 0]
+	},
+	"metadata": {
+		"generated_with": {
+			"blockbench_block_wizard": ["1.7.0"]
+		}
+	},
+	"modules": [
+		{
+			"description": "simple_block",
+			"type": "resources",
+			"uuid": "514aed13-6edc-b9cd-ba24-0d9635096c06",
+			"version": [1, 0, 0]
+		}
+	],
+	"dependencies": [
+		{
+			"uuid": "26e40de9-5965-a856-7bd9-66bebc569d8f",
+			"version": [1, 0, 0]
+		}
+	]
+}
