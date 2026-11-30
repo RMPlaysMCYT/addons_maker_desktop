@@ -23,6 +23,10 @@
 			},
 			"minecraft:display_name": "tile.rmstarter:basic_geometric_block_crafting_table.name",
 			"minecraft:geometry": "geometry.basic_geometric_block",
+			"minecraft:crafting_table": {
+				"crafting_tags": ["rmstarter"],
+				"table_name": "rmstarter.crafting.name"
+			},
 			"minecraft:material_instances": {
 				"*": {
 					"texture": "basic_geometric_block",
