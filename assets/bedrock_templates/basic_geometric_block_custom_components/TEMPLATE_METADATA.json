@@ -23,5 +23,11 @@
     "RP/texts/en_US.lang",
     "RP/texts/languages.json"
   ],
-  "notes": "Custom geometry block using an editable model. Rename geometry and texture identifiers when generating new blocks. Preserve project manifests."
+  "notes": "Custom geometry block using an editable model. Rename geometry and texture identifiers when generating new blocks. Preserve project manifests.",
+    "scriptApi": {
+    "module": "@minecraft/server",
+    "version": "1.19.0",
+    "registrationId": "rmstarter:interact",
+    "entry": "BP/scripts/main.js"
+  }
 }

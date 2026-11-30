@@ -1,35 +1,32 @@
-import { Player, world } from "@minecraft/server";
 
-world.beforeEvents.worldInitialize.subscribe(({blockComponentRegistry})=>{
-    blockComponentRegistry.registerCustomComponent("rmstarter:interact",{
-        onPlayerInteract(event){
-            const {player, block, face} = event;
-            player?.sendMessage("Item Touched");
+import { world } from "@minecraft/server";
+
+world.beforeEvents.worldInitialize.subscribe(
+  ({ blockComponentRegistry }) => {
+    blockComponentRegistry.registerCustomComponent(
+      "rmstarter:interact",
+      {
+        onPlayerInteract(event) {
+          const { player, block } = event;
+
+          player?.sendMessage(
+            `You interacted with ${block.typeId}`
+          );
         },
-        onEntityFallOn(event){
-            const {entity, fallDistance} = event;
-            if(entity instanceof Player){
-                entity.sendMessage(
-                    `You landed in the block :${fallDistance}`
-                );
-            }
+
+        beforeOnPlayerPlace(event) {
+          // Optional: event.cancel = true;
+          // Avoid changing the world here.
         },
-        beforeOnPlayerPlace(event){
-            const {player, block} = event;
-            player?.sendMessage(`You placed a block of ${block.typeId}`)
+
+        onPlace(event) {
+          // Optional block placement behavior.
         },
-        onPlace(event){
+
+        onPlayerDestroy(event) {
+          // Optional block destruction behavior.
         },
-        onPlayerDestroy(event){
-        },
-        onRandomTick(event){
-        },
-        onStepOff(event){
-        },
-        onStepOn(event){
-        },
-        onTick(event){
-        },
-        
-    });
-});
+      }
+    );
+  }
+);
