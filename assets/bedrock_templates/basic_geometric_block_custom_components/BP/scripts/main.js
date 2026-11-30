@@ -1,4 +1,4 @@
-import { world } from "@minecraft/server";
+import { Player, world } from "@minecraft/server";
 
 world.beforeEvents.worldInitialize.subscribe(({blockComponentRegistry})=>{
     blockComponentRegistry.registerCustomComponent("rmstarter:interact",{
@@ -7,15 +7,29 @@ world.beforeEvents.worldInitialize.subscribe(({blockComponentRegistry})=>{
             player?.sendMessage("Item Touched");
         },
         onEntityFallOn(event){
-            const {player, }
+            const {entity, fallDistance} = event;
+            if(entity instanceof Player){
+                entity.sendMessage(
+                    `You landed in the block :${fallDistance}`
+                );
+            }
         },
-        beforeOnPlayerPlace,
-        onPlace,
-        onPlayerDestroy,
-        onRandomTick,
-        onStepOff,
-        onStepOn,
-        onTick
+        beforeOnPlayerPlace(event){
+            const {player, block} = event;
+            player?.sendMessage(`You placed a block of ${block.typeId}`)
+        },
+        onPlace(event){
+        },
+        onPlayerDestroy(event){
+        },
+        onRandomTick(event){
+        },
+        onStepOff(event){
+        },
+        onStepOn(event){
+        },
+        onTick(event){
+        },
         
     });
 });
