@@ -58,6 +58,8 @@ class TemplateGenerator {
       AddonTemplate.attachableItem,
       AddonTemplate.skeletonMob,
       AddonTemplate.vehicle,
+      AddonTemplate.interactiveBlock,
+      AddonTemplate.crafttingTableBlock,
     };
 
     if (bundledTemplates.contains(request.template)) {
@@ -113,7 +115,7 @@ class TemplateGenerator {
         files[blockPath] = blockWith({
           'minecraft:crafting_table': {
             'crafting_tags': [
-              'crafting_table',
+              'rmstarter',
               '${id.split(':').first}_crafting',
             ],
           },

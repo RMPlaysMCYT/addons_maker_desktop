@@ -60,12 +60,14 @@ class TemplateRequestfromUser {
     required this.identifier,
     required this.displayName,
     this.minecraftFormatVersion = '1.21.80',
+    this.enabledCustomComponentEvents = const {'onPlayerInteract'},
   });
   final String projectPath;
   final AddonTemplate template;
   final String identifier;
   final String displayName;
   final String minecraftFormatVersion;
+  final Set<String> enabledCustomComponentEvents;
 }
 
 class GeneratedTemplate {
