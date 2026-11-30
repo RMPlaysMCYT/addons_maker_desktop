@@ -14,7 +14,8 @@
     "RP/textures/blocks/basic_geometric_block.png",
     "RP/textures/terrain_texture.json",
     "RP/texts/en_US.lang",
-    "RP/texts/languages.json"
+    "RP/texts/languages.json",
+    "BP/scripts/main.js"
   ],
   "mergeInsteadOfOverwrite": [
     "RP/blocks.json",
