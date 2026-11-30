@@ -5,6 +5,17 @@ world.beforeEvents.worldInitialize.subscribe(({blockComponentRegistry})=>{
         onPlayerInteract(event){
             const {player, block, face} = event;
             player?.sendMessage("Item Touched");
-        }
+        },
+        onEntityFallOn(event){
+            const {player, }
+        },
+        beforeOnPlayerPlace,
+        onPlace,
+        onPlayerDestroy,
+        onRandomTick,
+        onStepOff,
+        onStepOn,
+        onTick
+        
     });
 });
