@@ -453,14 +453,16 @@ class TemplateInstaller {
         mainFile = p.join(bpPath, 'blocks', '$name.json');
         final componentId = '$ns:${name}_component';
         final eventNames = request.enabledCustomComponentEvents;
-        if(eventNames.isEmpty) {
+        if (eventNames.isEmpty) {
           throw const FormatException(
             'At least one custom component event must be enabled.',
           );
         }
 
-        final unknownEvents = eventNames.difference(_customComponentHandlers.keys.toSet());
-        if(unknownEvents.isNotEmpty) {
+        final unknownEvents = eventNames.difference(
+          _customComponentHandlers.keys.toSet(),
+        );
+        if (unknownEvents.isNotEmpty) {
           throw FormatException(
             'Unknown custom component events: ${unknownEvents.join(', ')}',
           );
@@ -494,13 +496,21 @@ class TemplateInstaller {
           _asJsonBytes(ccData),
           'tile.$id.name',
         );
-        newFiles[p.join(rpPath, 'models', 'blocks', '$name.geo.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          rpPath,
+          'models',
+          'blocks',
+          '$name.geo.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_geometric_block_custom_components/RP/models/blocks/basic_geometric_block.geo.json',
           ccReplacements,
         );
-        newFiles[p.join(assetPath, 'blocks', ns, '$name.png')] =
-            await _loadAsset(
+        newFiles[p.join(
+          assetPath,
+          'blocks',
+          ns,
+          '$name.png',
+        )] = await _loadAsset(
           '$_assets/basic_geometric_block_custom_components/RP/textures/blocks/basic_geometric_block.png',
         );
         await _mergeAtlas(
@@ -536,8 +546,7 @@ class TemplateInstaller {
             'Custom Component JS template placeholders were not replaced.',
           );
         }
-        final componentRelativePath =
-            'scripts/custom_components/$alias.js';
+        final componentRelativePath = 'scripts/custom_components/$alias.js';
         newFiles[p.join(bpPath, 'scripts', 'custom_components', '$alias.js')] =
             Uint8List.fromList(utf8.encode(componentJs));
         await _planScriptIntegration(
@@ -557,10 +566,10 @@ class TemplateInstaller {
           '$_assets/basic_geometric_block_crafting_table/BP/blocks/basic_geometric_block.block.json',
           craftingReplacements,
         );
-        final craftingData = jsonDecode(utf8.decode(craftingBytes))
-            as Map<String, dynamic>;
-        final craftingBlock = craftingData['minecraft:block']
-            as Map<String, dynamic>;
+        final craftingData =
+            jsonDecode(utf8.decode(craftingBytes)) as Map<String, dynamic>;
+        final craftingBlock =
+            craftingData['minecraft:block'] as Map<String, dynamic>;
         final craftingComponents = Map<String, dynamic>.from(
           craftingBlock['components'] as Map,
         );
@@ -574,13 +583,21 @@ class TemplateInstaller {
           _asJsonBytes(craftingData),
           'tile.$id.name',
         );
-        newFiles[p.join(rpPath, 'models', 'blocks', '$name.geo.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          rpPath,
+          'models',
+          'blocks',
+          '$name.geo.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_geometric_block_crafting_table/RP/models/blocks/basic_geometric_block.geo.json',
           craftingReplacements,
         );
-        newFiles[p.join(assetPath, 'blocks', ns, '$name.png')] =
-            await _loadAsset(
+        newFiles[p.join(
+          assetPath,
+          'blocks',
+          ns,
+          '$name.png',
+        )] = await _loadAsset(
           '$_assets/basic_geometric_block_crafting_table/RP/textures/blocks/basic_geometric_block.png',
         );
         await _mergeAtlas(
@@ -599,7 +616,6 @@ class TemplateInstaller {
         );
         languageEntries['tile.$id.name'] = label;
         languageEntries[craftingKey] = '$label Crafting';
-
 
       default:
         throw UnsupportedError('Unknown template: ${request.template}');
@@ -660,7 +676,113 @@ class TemplateInstaller {
     );
   }
 
-  
+  static Future<void> _planScriptIntegration({
+    required String bpPath,
+    required String componentRelativePath,
+    required Map<String, Uint8List> sharedFiles,
+  }) async {
+    final manifestPath = p.join(bpPath, 'manifest.json');
+    final manifest = await _readJsonObject(manifestPath);
+    final rawModules = manifest['modules'];
+    if (rawModules is! List) {
+      throw FormatException(
+        'BP manifest modules must be a list: $manifestPath',
+      );
+    }
+    final modules = rawModules.map((module) {
+      if (module is! Map)
+        throw const FormatException('Invalid manifest module');
+      return Map<String, dynamic>.from(module);
+    }).toList();
+    final scriptModules = modules.where((m) => m['type'] == 'script').toList();
+    if (scriptModules.length > 1) {
+      throw StateError(
+        'Multiple script modules found. Choose the desired entry point manually.',
+      );
+    }
+
+    String entry;
+    if (scriptModules.isEmpty) {
+      entry = 'scripts/main.js';
+      modules.add({
+        'type': 'script',
+        'language': 'javascript',
+        'entry': entry,
+        'uuid': const Uuid().v4(),
+        'version': [1, 0, 0],
+      });
+    } else {
+      final script = scriptModules.single;
+      if (script['language'] != 'javascript' || script['entry'] is! String) {
+        throw StateError(
+          'The existing script entry must be a JavaScript file.',
+        );
+      }
+      entry = script['entry'] as String;
+    }
+    final rawDependencies = manifest['dependencies'];
+    if (rawDependencies != null && rawDependencies is! List) {
+      throw FormatException('BP dependencies must be a list: $manifestPath');
+    }
+    final dependencies = (rawDependencies as List? ?? []).map((value) {
+      if (value is! Map)
+        throw const FormatException('Invalid manifest dependency');
+      return Map<String, dynamic>.from(value);
+    }).toList();
+    final serverDependencies = dependencies
+        .where((d) => d['module_name'] == '@minecraft/server')
+        .toList();
+    if (serverDependencies.length > 1) {
+      throw const FormatException(
+        'Duplicate @minecraft/server dependencies in BP manifest.',
+      );
+    }
+    if (serverDependencies.isEmpty) {
+      dependencies.add({
+        'module_name': '@minecraft/server',
+        'version': '1.19.0',
+      });
+    } else if (serverDependencies.single['version'] != '1.19.0') {
+      throw StateError(
+        'This 1.21.80 legacy template requires @minecraft/server 1.19.0. '
+        'The project has ${serverDependencies.single['version']}; '
+        'change the compatibility profile deliberately instead of overwriting it.',
+      );
+    }
+    // A script entry is a path inside BP, not an absolute/user-specified file.
+    entry = entry.replaceAll('\\', '/');
+    if (p.posix.isAbsolute(entry) ||
+        !entry.endsWith('.js') ||
+        entry.contains(':') ||
+        entry.split('/').contains('..')) {
+      throw StateError('Invalid script entry in existing manifest: $entry');
+    }
+    final entryFile = p.normalize(
+      p.join(bpPath, p.joinAll(p.posix.split(entry))),
+    );
+    if (!p.isWithin(bpPath, entryFile)) {
+      throw StateError('Script entry must stay inside BP: $entry');
+    }
+    final relativeImport = p.posix.relative(
+      componentRelativePath,
+      from: p.posix.dirname(entry),
+    );
+    final importPath = relativeImport.startsWith('.')
+        ? relativeImport
+        : './$relativeImport';
+    final statement = 'import "$importPath";';
+    final entryObject = File(entryFile);
+    final previousText = await entryObject.exists()
+        ? await entryObject.readAsString()
+        : '';
+    final updatedText = previousText.contains(statement)
+        ? previousText
+        : '$previousText${previousText.endsWith('\n') || previousText.isEmpty ? '' : '\n'}$statement\n';
+    manifest['modules'] = modules;
+    manifest['dependencies'] = dependencies;
+    sharedFiles[entryFile] = Uint8List.fromList(utf8.encode(updatedText));
+    sharedFiles[manifestPath] = _asJsonBytes(manifest);
+  }
 
   /// Insert/override item display key without depending on source JSON
   /// whitespace or existing component order.
