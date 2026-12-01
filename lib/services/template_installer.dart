@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as p;
+import 'package:uuid/uuid.dart';
 
 import '../models/addon_tempate.dart';
 
@@ -13,6 +14,37 @@ class TemplateInstaller {
   static const _assets = 'assets/bedrock_templates';
   static final _idPattern = RegExp(r'^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$');
 
+  static const Map<String, String> _customComponentHandlers = {
+    'onPlayerInteract': r'''    onPlayerInteract(event) {
+      const { player, block } = event;
+      player?.sendMessage(`Interacted with ${block.typeId}`);
+    }''',
+    'beforeOnPlayerPlace': r'''    beforeOnPlayerPlace(event) {
+      // Before-event context: use event.cancel to prevent placement.
+    }''',
+    'onPlace': r'''    onPlace(event) {
+      // Add a visual action for block placement here.
+    }''',
+    'onPlayerDestroy': r'''    onPlayerDestroy(event) {
+      // Add a visual action for player destruction here.
+    }''',
+    'onEntityFallOn': r'''    onEntityFallOn(event) {
+      // Configure a fall-on action here.
+    }''',
+    'onStepOn': r'''    onStepOn(event) {
+      // Configure a step-on action here.
+    }''',
+    'onStepOff': r'''    onStepOff(event) {
+      // Configure a step-off action here.
+    }''',
+    'onRandomTick': r'''    onRandomTick(event) {
+      // Configure a random-tick action here.
+    }''',
+    'onTick': r'''    onTick(event) {
+      // Configure a scheduled-tick action here.
+    }''',
+  };
+
   Future<GeneratedTemplate> install(
     TemplateRequestfromUser request, {
     required String bpPath,
@@ -20,7 +52,9 @@ class TemplateInstaller {
   }) async {
     final id = request.identifier.trim();
     if (!_idPattern.hasMatch(id) || id.startsWith('minecraft:')) {
-      throw const FormatException('Use an identifier such as myaddon:my_block.');
+      throw const FormatException(
+        'Use an identifier such as myaddon:my_block.',
+      );
     }
 
     final ns = id.split(':').first;
@@ -32,7 +66,9 @@ class TemplateInstaller {
 
     if (!await File(p.join(bpPath, 'manifest.json')).exists() ||
         !await File(p.join(rpPath, 'manifest.json')).exists()) {
-      throw const FileSystemException('Existing BP and RP manifests are required.');
+      throw const FileSystemException(
+        'Existing BP and RP manifests are required.',
+      );
     }
 
     final newFiles = <String, Uint8List>{};
@@ -46,14 +82,17 @@ class TemplateInstaller {
         mainFile = p.join(bpPath, 'blocks', '$name.json');
         newFiles[mainFile] = await _loadJsonTemplate(
           '$_assets/basic_block/BP/blocks/basic_block.json',
-          {
-            'rmstarter:basic_block': id,
-            'rmstarter_basic_block': alias,
-          },
+          {'rmstarter:basic_block': id, 'rmstarter_basic_block': alias},
           formatVersion: request.minecraftFormatVersion,
         );
-        newFiles[p.join(assetPath, 'blocks', ns, '$name.png')] =
-            await _loadAsset('$_assets/basic_block/RP/textures/blocks/basic_block.png');
+        newFiles[p.join(
+          assetPath,
+          'blocks',
+          ns,
+          '$name.png',
+        )] = await _loadAsset(
+          '$_assets/basic_block/RP/textures/blocks/basic_block.png',
+        );
         await _mergeAtlas(
           sharedFiles,
           p.join(assetPath, 'terrain_texture.json'),
@@ -74,14 +113,17 @@ class TemplateInstaller {
         mainFile = p.join(bpPath, 'items', '$name.json');
         newFiles[mainFile] = await _loadJsonTemplate(
           '$_assets/basic_item/BP/items/basic_item.json',
-          {
-            'rmstarter:basic_item': id,
-            'rmstarter_basic_item': alias,
-          },
+          {'rmstarter:basic_item': id, 'rmstarter_basic_item': alias},
           formatVersion: request.minecraftFormatVersion,
         );
-        newFiles[p.join(assetPath, 'items', ns, '$name.png')] =
-            await _loadAsset('$_assets/basic_item/RP/textures/items/basic_item.png');
+        newFiles[p.join(
+          assetPath,
+          'items',
+          ns,
+          '$name.png',
+        )] = await _loadAsset(
+          '$_assets/basic_item/RP/textures/items/basic_item.png',
+        );
         await _mergeAtlas(
           sharedFiles,
           p.join(assetPath, 'item_texture.json'),
@@ -103,18 +145,31 @@ class TemplateInstaller {
           '$_assets/basic_mob/BP/entities/basic_mob.json',
           replacements,
         );
-        newFiles[p.join(rpPath, 'entity', '$name.entity.json')] =
-            await _loadJsonTemplate(
-              '$_assets/basic_mob/RP/entity/basic_mob.entity.json',
-              replacements,
-            );
-        newFiles[p.join(rpPath, 'models', 'entity', '$name.geo.json')] =
-            await _loadJsonTemplate(
-              '$_assets/basic_mob/RP/models/entity/basic_mob.geo.json',
-              replacements,
-            );
-        newFiles[p.join(assetPath, 'entity', ns, '$name.png')] =
-            await _loadAsset('$_assets/basic_mob/RP/textures/entity/basic_mob.png');
+        newFiles[p.join(
+          rpPath,
+          'entity',
+          '$name.entity.json',
+        )] = await _loadJsonTemplate(
+          '$_assets/basic_mob/RP/entity/basic_mob.entity.json',
+          replacements,
+        );
+        newFiles[p.join(
+          rpPath,
+          'models',
+          'entity',
+          '$name.geo.json',
+        )] = await _loadJsonTemplate(
+          '$_assets/basic_mob/RP/models/entity/basic_mob.geo.json',
+          replacements,
+        );
+        newFiles[p.join(
+          assetPath,
+          'entity',
+          ns,
+          '$name.png',
+        )] = await _loadAsset(
+          '$_assets/basic_mob/RP/textures/entity/basic_mob.png',
+        );
         languageEntries['entity.$id.name'] = label;
         languageEntries['item.spawn_egg.entity.$id.name'] = 'Spawn $label';
 
@@ -133,17 +188,22 @@ class TemplateInstaller {
           // Preserve the sample's own 1.21.100 format version. Do not
           // silently force it down to a project's older format version.
         );
-        newFiles[mainFile] = _withBlockDisplayName(
-          blockBytes,
-          'tile.$id.name',
-        );
-        newFiles[p.join(rpPath, 'models', 'blocks', '$name.geo.json')] =
-            await _loadJsonTemplate(
+        newFiles[mainFile] = _withBlockDisplayName(blockBytes, 'tile.$id.name');
+        newFiles[p.join(
+          rpPath,
+          'models',
+          'blocks',
+          '$name.geo.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_geometric_block/RP/models/blocks/basic_geometric_block.geo.json',
           geometryReplacements,
         );
-        newFiles[p.join(assetPath, 'blocks', ns, '$name.png')] =
-            await _loadAsset(
+        newFiles[p.join(
+          assetPath,
+          'blocks',
+          ns,
+          '$name.png',
+        )] = await _loadAsset(
           '$_assets/basic_geometric_block/RP/textures/blocks/basic_geometric_block.png',
         );
         await _mergeAtlas(
@@ -176,31 +236,49 @@ class TemplateInstaller {
           '$_assets/basic_3d_item/BP/items/basic_3d_item.item.json',
           attachableReplacements,
         );
-        newFiles[mainFile] = _withItemDisplayName(
-          itemBytes,
-          'item.$id.name',
-        );
-        newFiles[p.join(rpPath, 'attachables', '$name.attachable.json')] =
-            await _loadJsonTemplate(
+        newFiles[mainFile] = _withItemDisplayName(itemBytes, 'item.$id.name');
+        newFiles[p.join(
+          rpPath,
+          'attachables',
+          '$name.attachable.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_3d_item/RP/attachables/basic_3d_item.attachable.json',
           attachableReplacements,
         );
-        newFiles[p.join(rpPath, 'models', 'entity', 'attachable', '$name.geo.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          rpPath,
+          'models',
+          'entity',
+          'attachable',
+          '$name.geo.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_3d_item/RP/models/entity/attachable/basic_3d_item.geo.json',
           attachableReplacements,
         );
-        newFiles[p.join(rpPath, 'animations', 'attachables', '$name.animation.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          rpPath,
+          'animations',
+          'attachables',
+          '$name.animation.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_3d_item/RP/animations/attachables/basic_3d_item.animation.json',
           attachableReplacements,
         );
-        newFiles[p.join(assetPath, 'entity', 'attachable', ns, '$name.png')] =
-            await _loadAsset(
+        newFiles[p.join(
+          assetPath,
+          'entity',
+          'attachable',
+          ns,
+          '$name.png',
+        )] = await _loadAsset(
           '$_assets/basic_3d_item/RP/textures/entity/attachable/basic_3d_item.png',
         );
-        newFiles[p.join(assetPath, 'items', ns, '$name.png')] =
-            await _loadAsset(
+        newFiles[p.join(
+          assetPath,
+          'items',
+          ns,
+          '$name.png',
+        )] = await _loadAsset(
           '$_assets/basic_3d_item/RP/textures/items/basic_3d_item.png',
         );
         await _mergeAtlas(
@@ -236,47 +314,81 @@ class TemplateInstaller {
           '$_assets/basic_skeleton/BP/entities/skeleton.json',
           skeletonReplacements,
         );
-        newFiles[p.join(bpPath, 'loot_tables', 'entities', ns, '$name.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          bpPath,
+          'loot_tables',
+          'entities',
+          ns,
+          '$name.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_skeleton/BP/loot_tables/entities/skeleton.json',
           skeletonReplacements,
         );
-        newFiles[p.join(bpPath, 'loot_tables', 'entities', ns, '${name}_gear.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          bpPath,
+          'loot_tables',
+          'entities',
+          ns,
+          '${name}_gear.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_skeleton/BP/loot_tables/entities/skeleton_gear.json',
           skeletonReplacements,
         );
-        newFiles[p.join(rpPath, 'entity', '$name.entity.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          rpPath,
+          'entity',
+          '$name.entity.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_skeleton/RP/entity/skeleton.entity.json',
           skeletonReplacements,
         );
-        newFiles[p.join(rpPath, 'models', 'entity', '$name.geo.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          rpPath,
+          'models',
+          'entity',
+          '$name.geo.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_skeleton/RP/models/entity/skeleton.geo.json',
           skeletonReplacements,
         );
-        newFiles[p.join(rpPath, 'animations', '$name.animation.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          rpPath,
+          'animations',
+          '$name.animation.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_skeleton/RP/animations/skeleton.animation.json',
           skeletonReplacements,
         );
-        newFiles[p.join(rpPath, 'animation_controllers', '$name.animation_controllers.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          rpPath,
+          'animation_controllers',
+          '$name.animation_controllers.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_skeleton/RP/animation_controllers/skeleton.animation_controllers.json',
           skeletonReplacements,
         );
-        newFiles[p.join(rpPath, 'render_controllers', '$name.render_controllers.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          rpPath,
+          'render_controllers',
+          '$name.render_controllers.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_skeleton/RP/render_controllers/skeleton.render_controllers.json',
           skeletonReplacements,
         );
-        newFiles[p.join(assetPath, 'entity', ns, '$name.png')] =
-            await _loadAsset(
+        newFiles[p.join(
+          assetPath,
+          'entity',
+          ns,
+          '$name.png',
+        )] = await _loadAsset(
           '$_assets/basic_skeleton/RP/textures/entity/skeleton/skeleton.png',
         );
-        newFiles[p.join(assetPath, 'items', ns, 'egg_$name.png')] =
-            await _loadAsset(
+        newFiles[p.join(
+          assetPath,
+          'items',
+          ns,
+          'egg_$name.png',
+        )] = await _loadAsset(
           '$_assets/basic_skeleton/RP/textures/items/egg_skeleton.png',
         );
         await _mergeAtlas(
@@ -301,27 +413,193 @@ class TemplateInstaller {
           '$_assets/basic_vehicle/BP/entities/basic_vehicle.behavior.json',
           vehicleReplacements,
         );
-        newFiles[p.join(rpPath, 'entity', '$name.entity.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          rpPath,
+          'entity',
+          '$name.entity.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_vehicle/RP/entity/basic_vehicle.entity.json',
           vehicleReplacements,
         );
-        newFiles[p.join(rpPath, 'models', 'entity', '$name.geo.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          rpPath,
+          'models',
+          'entity',
+          '$name.geo.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_vehicle/RP/models/entity/basic_vehicle.geo.json',
           vehicleReplacements,
         );
-        newFiles[p.join(rpPath, 'animations', '$name.animation.json')] =
-            await _loadJsonTemplate(
+        newFiles[p.join(
+          rpPath,
+          'animations',
+          '$name.animation.json',
+        )] = await _loadJsonTemplate(
           '$_assets/basic_vehicle/RP/animations/basic_vehicle.animation.json',
           vehicleReplacements,
         );
-        newFiles[p.join(assetPath, 'entity', ns, '$name.png')] =
-            await _loadAsset(
+        newFiles[p.join(
+          assetPath,
+          'entity',
+          ns,
+          '$name.png',
+        )] = await _loadAsset(
           '$_assets/basic_vehicle/RP/textures/entity/basic_vehicle.png',
         );
         languageEntries['entity.$id.name'] = label;
         languageEntries['item.spawn_egg.entity.$id.name'] = 'Spawn $label';
+
+      case AddonTemplate.interactiveBlock:
+        mainFile = p.join(bpPath, 'blocks', '$name.json');
+        final componentId = '$ns:${name}_component';
+        final eventNames = request.enabledCustomComponentEvents;
+        if(eventNames.isEmpty) {
+          throw const FormatException(
+            'At least one custom component event must be enabled.',
+          );
+        }
+
+        final unknownEvents = eventNames.difference(_customComponentHandlers.keys.toSet());
+        if(unknownEvents.isNotEmpty) {
+          throw FormatException(
+            'Unknown custom component events: ${unknownEvents.join(', ')}',
+          );
+        }
+
+        final ccReplacements = <String, String>{
+          'rmstarter:basic_geometric_block_cc': id,
+          'geometry.basic_geometric_block': 'geometry.$ns.$name',
+          '"texture": "basic_geometric_block"': '"texture": "$alias"',
+        };
+        final ccBytes = await _loadJsonTemplate(
+          '$_assets/basic_geometric_block_custom_components/BP/blocks/basic_geometric_block.block.json',
+          ccReplacements,
+        );
+        final ccData = jsonDecode(utf8.decode(ccBytes)) as Map<String, dynamic>;
+        final ccBlock = ccData['minecraft:block'] as Map<String, dynamic>;
+        final ccComponents = Map<String, dynamic>.from(
+          ccBlock['components'] as Map,
+        );
+        ccComponents['minecraft:custom_components'] = [componentId];
+        if (eventNames.contains('onTick')) {
+          ccComponents['minecraft:tick'] = {
+            'interval_range': [20, 20],
+            'looping': true,
+          };
+        } else {
+          ccComponents.remove('minecraft:tick');
+        }
+        ccBlock['components'] = ccComponents;
+        newFiles[mainFile] = _withBlockDisplayName(
+          _asJsonBytes(ccData),
+          'tile.$id.name',
+        );
+        newFiles[p.join(rpPath, 'models', 'blocks', '$name.geo.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_geometric_block_custom_components/RP/models/blocks/basic_geometric_block.geo.json',
+          ccReplacements,
+        );
+        newFiles[p.join(assetPath, 'blocks', ns, '$name.png')] =
+            await _loadAsset(
+          '$_assets/basic_geometric_block_custom_components/RP/textures/blocks/basic_geometric_block.png',
+        );
+        await _mergeAtlas(
+          sharedFiles,
+          p.join(assetPath, 'terrain_texture.json'),
+          alias: alias,
+          texture: 'textures/blocks/$ns/$name',
+          atlas: 'atlas.terrain',
+        );
+        await _mergeJsonEntry(
+          sharedFiles,
+          p.join(rpPath, 'blocks.json'),
+          id,
+          {'sound': 'stone'},
+          defaults: {'format_version': '1.21.0'},
+        );
+        languageEntries['tile.$id.name'] = label;
+
+        // One registered component per generated block.
+        final scriptTemplate = await rootBundle.loadString(
+          '$_assets/basic_geometric_block_custom_components/generator/component.template.js',
+        );
+        final activeHandlers = _customComponentHandlers.entries
+            .where((entry) => eventNames.contains(entry.key))
+            .map((entry) => entry.value)
+            .join(',\n\n');
+        final componentJs = scriptTemplate
+            .replaceAll('__COMPONENT_ID__', componentId)
+            .replaceAll('__EVENT_HANDLERS__', activeHandlers);
+        if (componentJs.contains('__COMPONENT_ID__') ||
+            componentJs.contains('__EVENT_HANDLERS__')) {
+          throw const FormatException(
+            'Custom Component JS template placeholders were not replaced.',
+          );
+        }
+        final componentRelativePath =
+            'scripts/custom_components/$alias.js';
+        newFiles[p.join(bpPath, 'scripts', 'custom_components', '$alias.js')] =
+            Uint8List.fromList(utf8.encode(componentJs));
+        await _planScriptIntegration(
+          bpPath: bpPath,
+          componentRelativePath: componentRelativePath,
+          sharedFiles: sharedFiles,
+        );
+
+      case AddonTemplate.crafttingTableBlock:
+        mainFile = p.join(bpPath, 'blocks', '$name.json');
+        final craftingReplacements = <String, String>{
+          'rmstarter:basic_geometric_block_crafting_table': id,
+          'geometry.basic_geometric_block': 'geometry.$ns.$name',
+          '"texture": "basic_geometric_block"': '"texture": "$alias"',
+        };
+        final craftingBytes = await _loadJsonTemplate(
+          '$_assets/basic_geometric_block_crafting_table/BP/blocks/basic_geometric_block.block.json',
+          craftingReplacements,
+        );
+        final craftingData = jsonDecode(utf8.decode(craftingBytes))
+            as Map<String, dynamic>;
+        final craftingBlock = craftingData['minecraft:block']
+            as Map<String, dynamic>;
+        final craftingComponents = Map<String, dynamic>.from(
+          craftingBlock['components'] as Map,
+        );
+        final craftingKey = 'tile.$id.crafting.name';
+        craftingComponents['minecraft:crafting_table'] = {
+          'crafting_tags': ['${alias}_crafting'],
+          'table_name': craftingKey,
+        };
+        craftingBlock['components'] = craftingComponents;
+        newFiles[mainFile] = _withBlockDisplayName(
+          _asJsonBytes(craftingData),
+          'tile.$id.name',
+        );
+        newFiles[p.join(rpPath, 'models', 'blocks', '$name.geo.json')] =
+            await _loadJsonTemplate(
+          '$_assets/basic_geometric_block_crafting_table/RP/models/blocks/basic_geometric_block.geo.json',
+          craftingReplacements,
+        );
+        newFiles[p.join(assetPath, 'blocks', ns, '$name.png')] =
+            await _loadAsset(
+          '$_assets/basic_geometric_block_crafting_table/RP/textures/blocks/basic_geometric_block.png',
+        );
+        await _mergeAtlas(
+          sharedFiles,
+          p.join(assetPath, 'terrain_texture.json'),
+          alias: alias,
+          texture: 'textures/blocks/$ns/$name',
+          atlas: 'atlas.terrain',
+        );
+        await _mergeJsonEntry(
+          sharedFiles,
+          p.join(rpPath, 'blocks.json'),
+          id,
+          {'sound': 'stone'},
+          defaults: {'format_version': '1.21.0'},
+        );
+        languageEntries['tile.$id.name'] = label;
+        languageEntries[craftingKey] = '$label Crafting';
+
 
       default:
         throw UnsupportedError('Unknown template: ${request.template}');
@@ -339,14 +617,19 @@ class TemplateInstaller {
 
     for (final filename in newFiles.keys) {
       if (await File(filename).exists() || await Directory(filename).exists()) {
-        throw FileSystemException('Content already exists; choose another identifier.', filename);
+        throw FileSystemException(
+          'Content already exists; choose another identifier.',
+          filename,
+        );
       }
     }
 
     final planned = <String, Uint8List>{...newFiles, ...sharedFiles};
     final previous = <String, Uint8List?>{};
     for (final path in planned.keys) {
-      previous[path] = await File(path).exists() ? await File(path).readAsBytes() : null;
+      previous[path] = await File(path).exists()
+          ? await File(path).readAsBytes()
+          : null;
     }
     final written = <String>[];
     try {
@@ -365,8 +648,7 @@ class TemplateInstaller {
           } else {
             await File(filename).writeAsBytes(old, flush: true);
           }
-        } catch (_) {
-        }
+        } catch (_) {}
       }
       rethrow;
     }
@@ -377,6 +659,8 @@ class TemplateInstaller {
       notes: 'Created BP/RP files and merged en_US.lang without replacing unrelated entries. Advanced entity presets may require in-game testing.',
     );
   }
+
+  
 
   /// Insert/override item display key without depending on source JSON
   /// whitespace or existing component order.
@@ -416,7 +700,8 @@ class TemplateInstaller {
       contents = contents.replaceAll(replacement.key, replacement.value);
     }
     final data = jsonDecode(contents);
-    if (data is! Map<String, dynamic>) throw FormatException('Bad template JSON: $path');
+    if (data is! Map<String, dynamic>)
+      throw FormatException('Bad template JSON: $path');
     if (formatVersion != null) data['format_version'] = formatVersion;
     return _asJsonBytes(data);
   }
@@ -447,7 +732,10 @@ class TemplateInstaller {
   }) async {
     final doc = await _readJsonObject(filename, defaults: defaults);
     if (doc.containsKey(key)) {
-      throw FileSystemException('Entry already exists in shared JSON.', filename);
+      throw FileSystemException(
+        'Entry already exists in shared JSON.',
+        filename,
+      );
     }
     doc[key] = value;
     writes[filename] = _asJsonBytes(doc);
@@ -460,11 +748,14 @@ class TemplateInstaller {
     required String texture,
     required String atlas,
   }) async {
-    final doc = await _readJsonObject(filename, defaults: {
-      'resource_pack_name': 'generated',
-      'texture_name': atlas,
-      'texture_data': <String, dynamic>{},
-    });
+    final doc = await _readJsonObject(
+      filename,
+      defaults: {
+        'resource_pack_name': 'generated',
+        'texture_name': atlas,
+        'texture_data': <String, dynamic>{},
+      },
+    );
     if (doc['texture_name'] != atlas) {
       throw FormatException('Unexpected atlas type in $filename');
     }
@@ -495,7 +786,9 @@ class TemplateInstaller {
     if (lines.isNotEmpty && lines.last.isEmpty) lines.removeLast();
 
     for (final entry in entries.entries) {
-      final index = lines.indexWhere((line) => line.startsWith('${entry.key}='));
+      final index = lines.indexWhere(
+        (line) => line.startsWith('${entry.key}='),
+      );
       final sanitized = entry.value.replaceAll(RegExp(r'[\r\n]'), ' ').trim();
       final line = '${entry.key}=$sanitized';
       if (index >= 0) {
@@ -508,7 +801,9 @@ class TemplateInstaller {
         lines.add(line);
       }
     }
-    writes[filename] = Uint8List.fromList(utf8.encode('${lines.join(lineBreak)}$lineBreak'));
+    writes[filename] = Uint8List.fromList(
+      utf8.encode('${lines.join(lineBreak)}$lineBreak'),
+    );
   }
 
   static Future<void> _mergeLanguagesJson(
@@ -519,7 +814,8 @@ class TemplateInstaller {
     final value = await file.exists()
         ? jsonDecode(await file.readAsString())
         : <dynamic>[];
-    if (value is! List) throw FormatException('Expected languages JSON list: $filename');
+    if (value is! List)
+      throw FormatException('Expected languages JSON list: $filename');
     final languages = List<String>.from(value);
     if (!languages.contains('en_US')) languages.add('en_US');
     writes[filename] = _asJsonBytes(languages);
