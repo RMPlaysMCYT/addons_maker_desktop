@@ -146,6 +146,16 @@ flutter:
     - assets/bedrock_templates/basic_vehicle/RP/texts/
     - assets/bedrock_templates/basic_vehicle/RP/textures/entity/
 
+    - assets/bedrock_templates/basic_geometric_block_custom_components/BP/blocks/
+    - assets/bedrock_templates/basic_geometric_block_custom_components/BP/scripts/components/
+    - assets/bedrock_templates/basic_geometric_block_custom_components/generator/
+    - assets/bedrock_templates/basic_geometric_block_custom_components/RP/models/blocks/
+    - assets/bedrock_templates/basic_geometric_block_custom_components/RP/textures/blocks/
+
+    
+    - assets/bedrock_templates/basic_geometric_block_crafting_table/BP/blocks/
+    - assets/bedrock_templates/basic_geometric_block_crafting_table/RP/models/blocks/
+    - assets/bedrock_templates/basic_geometric_block_crafting_table/RP/textures/blocks/
 
 
 

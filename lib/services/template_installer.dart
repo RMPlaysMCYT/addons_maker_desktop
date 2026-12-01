@@ -539,9 +539,9 @@ class TemplateInstaller {
             .join(',\n\n');
         final componentJs = scriptTemplate
             .replaceAll('__COMPONENT_ID__', componentId)
-            .replaceAll('__EVENT_HANDLERS__', activeHandlers);
+            .replaceAll(' // __EVENT_HANDLERS__', activeHandlers);
         if (componentJs.contains('__COMPONENT_ID__') ||
-            componentJs.contains('__EVENT_HANDLERS__')) {
+            componentJs.contains(' // __EVENT_HANDLERS__')) {
           throw const FormatException(
             'Custom Component JS template placeholders were not replaced.',
           );
