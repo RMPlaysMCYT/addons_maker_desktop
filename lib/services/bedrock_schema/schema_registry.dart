@@ -26,7 +26,6 @@ class BedrockSchemaRegistry {
     }
 
     if (isRP) {
-      // Block resources
       if (fileName == 'blocks.json') {
         return 'resource/blocks.json';
       }
@@ -34,7 +33,6 @@ class BedrockSchemaRegistry {
         return 'resource/textures/terrain_texture.json';
       }
 
-      // Item resources
       if (fileName == 'item_texture.json') {
         return 'resource/textures/item_texture.json';
       }
@@ -45,18 +43,15 @@ class BedrockSchemaRegistry {
         return 'resource/attachables/attachables.json';
       }
 
-      // Entity resources
       if (path.contains('/entity/')) {
         return 'resource/entity/entity.json';
       }
 
-      // Geometry used by blocks, items and entities
       if (path.contains('/models/') &&
           fileName.endsWith('.json')) {
         return 'resource/models/entity/model_entity.json';
       }
 
-      // Animations
       if (path.contains('/animation_controllers/')) {
         return 'resource/animation_controllers/animation_controller.json';
       }
