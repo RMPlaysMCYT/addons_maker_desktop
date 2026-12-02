@@ -159,6 +159,31 @@ flutter:
 
 
 
+
+
+    # Behavior Pack schemas
+    - assets/bedrock_schemas/1_21_80/behavior/blocks/
+    - assets/bedrock_schemas/1_21_80/behavior/items/
+    - assets/bedrock_schemas/1_21_80/behavior/entities/
+
+    # Resource Pack block definitions
+    - assets/bedrock_schemas/1_21_80/resource/blocks.json
+
+    # Resource Pack items and entities
+    - assets/bedrock_schemas/1_21_80/resource/items/
+    - assets/bedrock_schemas/1_21_80/resource/entity/
+    - assets/bedrock_schemas/1_21_80/resource/attachables/
+
+    # Resource Pack geometry and textures
+    - assets/bedrock_schemas/1_21_80/resource/models/entity/
+    - assets/bedrock_schemas/1_21_80/resource/textures/
+
+    # Resource Pack animations
+    - assets/bedrock_schemas/1_21_80/resource/animations/
+    - assets/bedrock_schemas/1_21_80/resource/animation_controllers/
+
+
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

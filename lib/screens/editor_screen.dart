@@ -47,7 +47,7 @@ class _EditorScreenState extends State<EditorScreen> {
       final controller = CodeLineEditingController.fromText(content);
       controller.addListener(_markDirty);
       setState(() {
-        _controller = CodeLineEditingController.fromText(content);
+        _controller = controller;
         _dirty = false;
         _loading = false;
       });
@@ -153,7 +153,7 @@ class _EditorScreenState extends State<EditorScreen> {
                 : _controller == null
                 ? const Center(child: Text('Unable to open file'))
                 : _mode == EditorMode.raw
-                ? RawEditorScreen(controller: _controller!)
+                ? RawEditorScreen(controller: _controller!, filePath: widget.filePath)
                 : VisualEditorScreen(source: _controller!.text),
           ),
         ],
