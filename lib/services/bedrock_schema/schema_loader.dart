@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 
 class BedrockSchemaLoader{
@@ -16,6 +18,18 @@ class BedrockSchemaLoader{
     };
 
     final jsonText = await rootBundle.loadString('$basePath/$relativePath');
+    final decoded = jsonDecode(jsonText);
+
+    if(decoded is! Map<String, dynamic>){
+      throw FormatException('Invalid JSON format: $relativePath');
+    }
+
+    _cache[relativePath] = decoded;
+    return decoded;
+
+  }
+  void clearCache() {
+    _cache.clear();
   }
 
 }
