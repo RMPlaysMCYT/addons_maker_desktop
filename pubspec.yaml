@@ -162,25 +162,31 @@ flutter:
 
 
     # Behavior Pack schemas
-    - assets/bedrock_schemas/1_21_80/behavior/blocks/
-    - assets/bedrock_schemas/1_21_80/behavior/items/
-    - assets/bedrock_schemas/1_21_80/behavior/entities/
+    - assets/bedrock_schemas/1_21_80/behavior/blocks/blocks.json
+    - assets/bedrock_schemas/1_21_80/behavior/items/items.json
+    - assets/bedrock_schemas/1_21_80/behavior/entities/entities.json
 
     # Resource Pack block definitions
     - assets/bedrock_schemas/1_21_80/resource/blocks.json
 
     # Resource Pack items and entities
-    - assets/bedrock_schemas/1_21_80/resource/items/
-    - assets/bedrock_schemas/1_21_80/resource/entity/
-    - assets/bedrock_schemas/1_21_80/resource/attachables/
+    - assets/bedrock_schemas/1_21_80/resource/items/items.json
+    - assets/bedrock_schemas/1_21_80/resource/entity/entity.json
+    - assets/bedrock_schemas/1_21_80/resource/attachables/attachables.json
 
     # Resource Pack geometry and textures
-    - assets/bedrock_schemas/1_21_80/resource/models/entity/
-    - assets/bedrock_schemas/1_21_80/resource/textures/
+    - assets/bedrock_schemas/1_21_80/resource/models/entity/model_entity.json
+    - assets/bedrock_schemas/1_21_80/resource/render_controllers/render_controllers.json
+    - assets/bedrock_schemas/1_21_80/resource/textures/flipbook_textures.json     
+    - assets/bedrock_schemas/1_21_80/resource/textures/item_texture.json         
+    - assets/bedrock_schemas/1_21_80/resource/textures/terrain_texture.json      
+    - assets/bedrock_schemas/1_21_80/resource/textures/textures_list.json        
+    - assets/bedrock_schemas/1_21_80/resource/textures/texture_set.json        
+    - assets/bedrock_schemas/1_21_80/resource/textures/ui_texture_definition.json
 
-    # Resource Pack animations
-    - assets/bedrock_schemas/1_21_80/resource/animations/
-    - assets/bedrock_schemas/1_21_80/resource/animation_controllers/
+    # Resource Pack animations                         
+    - assets/bedrock_schemas/1_21_80/resource/animations/actor_animation.json
+    - assets/bedrock_schemas/1_21_80/resource/animation_controllers/animation_controller.json
 
 
 
