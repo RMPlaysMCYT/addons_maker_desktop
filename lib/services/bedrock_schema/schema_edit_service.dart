@@ -56,9 +56,10 @@ class BedrockJsonEditService {
       final completeKey = RegExp(r'"([^"\r\n]+)"$').firstMatch(left);
       if (completeKey != null) {
         start = completeKey.start;
-      } else if (end < line.length && line[end] == '"') {
-        if (start > 0 && line[start - 1] == '"') {
-          start--;
+      } else if (start > 0 && line[start - 1] == '"') {
+        start--;
+
+        if (end < line.length && line[end] == '"') {
           end++;
         }
       }
