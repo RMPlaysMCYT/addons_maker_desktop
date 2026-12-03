@@ -7,7 +7,7 @@ class BedrockSchemaCompletionService {
 
   List<CodePrompt> getPrompts(
     Map<String, dynamic> schema, {
-    int maxPrompts = 400,
+    int maxPrompts = 5000,
   }) {
     final results = <String, String>{};
     final queue = Queue<Map>();
