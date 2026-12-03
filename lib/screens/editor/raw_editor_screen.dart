@@ -3,10 +3,10 @@ import 'package:addons_maker_desktop/services/bedrock_schema/bedrock_schema_snip
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_completion_service.dart';
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_loader.dart';
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_registry.dart';
+import 'package:addons_maker_desktop/services/bedrock_schema/schema_snippet.prompt.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:flutter/services.dart';
-import 'package:addons_maker_desktop/services/bedrock_schema/schema_snippet_prompt.dart';
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_autocomplete_builder.dart';
 
 class RawEditorScreen extends StatefulWidget {
