@@ -6,7 +6,7 @@ class BedrockSchemaLoader {
   BedrockSchemaLoader._();
 
   static final instance = BedrockSchemaLoader._();
-  static const basePath = 'assets/bedrock_schemas/1.21.80';
+  static const basePath = 'assets/bedrock_schemas/1_21_80';
   final Map<String, Map<String, dynamic>> _cache = {};
 
   Future<Map<String, dynamic>> load(String relativePath) async {
