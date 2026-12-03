@@ -48,9 +48,12 @@ class _EditorScreenState extends State<EditorScreen> {
       if (!mounted) return;
 
       final controller = CodeLineEditingController.fromText(content);
+
       controller.addListener(_markDirty);
+
       setState(() {
         _controller = controller;
+        _savedContent = content;
         _dirty = false;
         _loading = false;
       });
@@ -64,28 +67,25 @@ class _EditorScreenState extends State<EditorScreen> {
     }
   }
 
+  void _markDirty() {
+    if (!mounted || _dirtyCheckQueued) return;
 
-void _markDirty() {
-  if (!mounted || _dirtyCheckQueued) return;
+    _dirtyCheckQueued = true;
 
-  _dirtyCheckQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _dirtyCheckQueued = false;
 
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    _dirtyCheckQueued = false;
+      if (!mounted || _controller == null) return;
 
-    if (!mounted || _controller == null) return;
+      final isModified = _controller!.text != _savedContent;
 
-    final isModified =
-        _controller!.text != _savedContent;
-
-    if (isModified != _dirty) {
-      setState(() {
-        _dirty = isModified;
-      });
-    }
-  });
-}
-
+      if (isModified != _dirty) {
+        setState(() {
+          _dirty = isModified;
+        });
+      }
+    });
+  }
 
   Future<void> _saveFile() async {
     final controller = _controller;
