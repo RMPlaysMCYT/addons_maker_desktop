@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:addons_maker_desktop/services/bedrock_schema/bedrock_schema_snippets_service.dart';
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_completion_service.dart';
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_loader.dart';

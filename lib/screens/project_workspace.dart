@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:addons_maker_desktop/models/addon_tempate.dart';
 import 'package:addons_maker_desktop/screens/editor/template_picker_screen.dart';
+import 'package:addons_maker_desktop/screens/export_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,12 +108,17 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
             },
           ),
           IconButton(
-            tooltip: 'Export project',
-            icon: const Icon(Icons.import_export_outlined),
+            tooltip: 'Export Project',
+            icon: const Icon(Icons.file_upload_outlined),
             onPressed: () {
-              setState(() {
-                _activeFile = null;
-              });
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ExportScreen(
+                    projectName: p.basename(root),
+                    projectPath: root,
+                  ),
+                ),
+              );
             },
           ),
         ],
