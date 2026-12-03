@@ -28,6 +28,9 @@ class _EditorScreenState extends State<EditorScreen> {
 
   CodeLineEditingController? _controller;
 
+  String _savedContent = '';
+  bool _dirtyCheckQueued = false;
+
   bool _loading = true;
   bool _dirty = false;
   String? _error;
@@ -61,11 +64,28 @@ class _EditorScreenState extends State<EditorScreen> {
     }
   }
 
-  void _markDirty() {
-    if (!mounted || _dirty) return;
 
-    setState(() => _dirty = true);
-  }
+void _markDirty() {
+  if (!mounted || _dirtyCheckQueued) return;
+
+  _dirtyCheckQueued = true;
+
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    _dirtyCheckQueued = false;
+
+    if (!mounted || _controller == null) return;
+
+    final isModified =
+        _controller!.text != _savedContent;
+
+    if (isModified != _dirty) {
+      setState(() {
+        _dirty = isModified;
+      });
+    }
+  });
+}
+
 
   Future<void> _saveFile() async {
     final controller = _controller;
@@ -153,7 +173,10 @@ class _EditorScreenState extends State<EditorScreen> {
                 : _controller == null
                 ? const Center(child: Text('Unable to open file'))
                 : _mode == EditorMode.raw
-                ? RawEditorScreen(controller: _controller!, filePath: widget.filePath)
+                ? RawEditorScreen(
+                    controller: _controller!,
+                    filePath: widget.filePath,
+                  )
                 : VisualEditorScreen(source: _controller!.text),
           ),
         ],
