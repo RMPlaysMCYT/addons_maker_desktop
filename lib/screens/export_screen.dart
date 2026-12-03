@@ -23,8 +23,7 @@ class ExportScreen extends StatefulWidget {
   final String? resourcePackPath;
 
   @override
-  State<ExportScreen> createState() =>
-      _ExportScreenState();
+  State<ExportScreen> createState() => _ExportScreenState();
 }
 
 class _ExportScreenState extends State<ExportScreen> {
@@ -40,11 +39,6 @@ class _ExportScreenState extends State<ExportScreen> {
 
   bool _exporting = false;
 
-  double _progress = 0;
-  String _status = 'Ready to export';
-
-  String? _exportedFile;
-  String? _error;
 
   @override
   void initState() {
@@ -81,28 +75,24 @@ class _ExportScreenState extends State<ExportScreen> {
   Future<void> _exportProject() async {
     if (_exporting) return;
 
-    if (!_includeBP && !_includeRP) {
-      setState(() {
-        _error = 'Select at least one pack.';
-      });
-      return;
-    }
-
-    if (_fileNameController.text.trim().isEmpty ||
+    if (!_includeBP && !_includeRP ||
+        _fileNameController.text.trim().isEmpty ||
         _directoryController.text.trim().isEmpty) {
-      setState(() {
-        _error = 'Enter a filename and destination.';
-      });
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Export settings incomplete'),
+          content: const Text('Select at least one pack and enter a filename and destination.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
       return;
     }
-
-    setState(() {
-      _exporting = true;
-      _progress = 0;
-      _error = null;
-      _exportedFile = null;
-      _status = 'Preparing export...';
-    });
 
     final options = ExportOptions(
       projectName: widget.projectName,
@@ -117,54 +107,19 @@ class _ExportScreenState extends State<ExportScreen> {
       resourcePackPath: widget.resourcePackPath,
     );
 
+    setState(() => _exporting = true);
     try {
-      final result = await _exporter.export(
-        options,
-        onProgress: (progress, message) {
-          if (!mounted) return;
-
-          setState(() {
-            _progress = progress;
-            _status = message;
-          });
-        },
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => _ExportStatusDialog(
+          options: options,
+          exporter: _exporter,
+          openDirectory: _openDirectory,
+        ),
       );
-
-      if (!mounted) return;
-
-      setState(() {
-        _exportedFile = result.path;
-        _progress = 1;
-        _status = 'Export completed!';
-      });
-
-      if (options.openFolderAfterExport) {
-        try {
-          await _openDirectory(
-            options.outputDirectory,
-          );
-        } catch (error) {
-          if (!mounted) return;
-
-          setState(() {
-            _status =
-                'Export completed, but unable to open folder.';
-          });
-        }
-      }
-    } catch (error) {
-      if (!mounted) return;
-
-      setState(() {
-        _error = error.toString();
-        _status = 'Export failed';
-      });
     } finally {
-      if (mounted) {
-        setState(() {
-          _exporting = false;
-        });
-      }
+      if (mounted) setState(() => _exporting = false);
     }
   }
 
@@ -172,47 +127,28 @@ class _ExportScreenState extends State<ExportScreen> {
     final ProcessResult result;
 
     if (Platform.isWindows) {
-      result = await Process.run(
-        'explorer.exe',
-        [path],
-      );
+      result = await Process.run('explorer.exe', [path]);
     } else if (Platform.isMacOS) {
-      result = await Process.run(
-        'open',
-        [path],
-      );
+      result = await Process.run('open', [path]);
     } else if (Platform.isLinux) {
-      result = await Process.run(
-        'xdg-open',
-        [path],
-      );
+      result = await Process.run('xdg-open', [path]);
     } else {
-      throw UnsupportedError(
-        'Unsupported desktop platform.',
-      );
+      throw UnsupportedError('Unsupported desktop platform.');
     }
 
     // Windows Explorer can return a nonzero exit code
     // even when it successfully opens a window.
     if (!Platform.isWindows && result.exitCode != 0) {
-      throw StateError(
-        'Unable to open destination folder.',
-      );
+      throw StateError('Unable to open destination folder.');
     }
   }
 
   Widget _sectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.only(
-        top: 20,
-        bottom: 10,
-      ),
+      padding: const EdgeInsets.only(top: 20, bottom: 10),
       child: Text(
         title,
-        style: const TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-        ),
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -229,9 +165,7 @@ class _ExportScreenState extends State<ExportScreen> {
 
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 780,
-          ),
+          constraints: const BoxConstraints(maxWidth: 780),
 
           child: ListView(
             padding: const EdgeInsets.all(24),
@@ -251,20 +185,16 @@ class _ExportScreenState extends State<ExportScreen> {
 
                       Expanded(
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               widget.projectName,
-                              style:
-                                  theme.textTheme.titleLarge,
+                              style: theme.textTheme.titleLarge,
                             ),
 
                             const SizedBox(height: 4),
 
-                            const Text(
-                              'Standard Bedrock Project',
-                            ),
+                            const Text('Standard Bedrock Project'),
                           ],
                         ),
                       ),
@@ -277,21 +207,13 @@ class _ExportScreenState extends State<ExportScreen> {
 
               Card(
                 child: ListTile(
-                  leading: const Icon(
-                    Icons.radio_button_checked,
-                  ),
+                  leading: const Icon(Icons.radio_button_checked),
 
-                  title: const Text(
-                    'Minecraft Add-On (.mcaddon)',
-                  ),
+                  title: const Text('Minecraft Add-On (.mcaddon)'),
 
-                  subtitle: const Text(
-                    'Combined Behavior and Resource Packs',
-                  ),
+                  subtitle: const Text('Combined Behavior and Resource Packs'),
 
-                  trailing: const Icon(
-                    Icons.folder_zip_outlined,
-                  ),
+                  trailing: const Icon(Icons.folder_zip_outlined),
                 ),
               ),
 
@@ -300,9 +222,7 @@ class _ExportScreenState extends State<ExportScreen> {
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Behavior Pack'),
-                subtitle: const Text(
-                  'Entities, blocks, items and scripts',
-                ),
+                subtitle: const Text('Entities, blocks, items and scripts'),
                 value: _includeBP,
                 onChanged: _exporting
                     ? null
@@ -316,9 +236,7 @@ class _ExportScreenState extends State<ExportScreen> {
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Resource Pack'),
-                subtitle: const Text(
-                  'Textures, models, sounds and animations',
-                ),
+                subtitle: const Text('Textures, models, sounds and animations'),
                 value: _includeRP,
                 onChanged: _exporting
                     ? null
@@ -339,9 +257,7 @@ class _ExportScreenState extends State<ExportScreen> {
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   suffixText: '.mcaddon',
-                  prefixIcon: Icon(
-                    Icons.description_outlined,
-                  ),
+                  prefixIcon: Icon(Icons.description_outlined),
                 ),
               ),
 
@@ -355,9 +271,7 @@ class _ExportScreenState extends State<ExportScreen> {
                       enabled: !_exporting,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
-                        prefixIcon: Icon(
-                          Icons.folder_outlined,
-                        ),
+                        prefixIcon: Icon(Icons.folder_outlined),
                       ),
                     ),
                   ),
@@ -366,12 +280,8 @@ class _ExportScreenState extends State<ExportScreen> {
 
                   IconButton(
                     tooltip: 'Browse directory',
-                    onPressed: _exporting
-                        ? null
-                        : _selectDirectory,
-                    icon: const Icon(
-                      Icons.folder_open,
-                    ),
+                    onPressed: _exporting ? null : _selectDirectory,
+                    icon: const Icon(Icons.folder_open),
                   ),
                 ],
               ),
@@ -380,25 +290,20 @@ class _ExportScreenState extends State<ExportScreen> {
 
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text(
-                  'Validate pack manifests',
-                ),
+                title: const Text('Validate pack manifests'),
                 value: _validateManifests,
                 onChanged: _exporting
                     ? null
                     : (value) {
                         setState(() {
-                          _validateManifests =
-                              value ?? false;
+                          _validateManifests = value ?? false;
                         });
                       },
               ),
 
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text(
-                  'Open folder after export',
-                ),
+                title: const Text('Open folder after export'),
                 value: _openFolder,
                 onChanged: _exporting
                     ? null
@@ -411,83 +316,179 @@ class _ExportScreenState extends State<ExportScreen> {
 
               const SizedBox(height: 20),
 
-              if (_exporting || _progress > 0) ...[
-                LinearProgressIndicator(
-                  value: _progress,
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  '${(_progress * 100).round()}% — $_status',
-                ),
-
-                const SizedBox(height: 16),
-              ],
-
-              if (_error != null)
-                Card(
-                  color: theme.colorScheme.errorContainer,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      _error!,
-                      style: TextStyle(
-                        color: theme.colorScheme
-                            .onErrorContainer,
-                      ),
-                    ),
-                  ),
-                ),
-
-              if (_exportedFile != null)
-                Card(
-                  child: ListTile(
-                    leading: const Icon(
-                      Icons.check_circle,
-                      color: Colors.green,
-                    ),
-                    title: const Text(
-                      'Export successful',
-                    ),
-                    subtitle: SelectableText(
-                      _exportedFile!,
-                    ),
-                  ),
-                ),
-
-              const SizedBox(height: 16),
-
               SizedBox(
                 height: 48,
                 child: FilledButton.icon(
-                  onPressed: _exporting ||
-                          (!_includeBP && !_includeRP)
+                  onPressed: _exporting || (!_includeBP && !_includeRP)
                       ? null
                       : _exportProject,
-
-                  icon: _exporting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : const Icon(
-                          Icons.inventory_2_outlined,
-                        ),
-
-                  label: Text(
-                    _exporting
-                        ? 'Exporting...'
-                        : 'Export Add-On',
-                  ),
+                  icon: const Icon(Icons.inventory_2_outlined),
+                  label: const Text('Export Add-On'),
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+
+// Owns its progress state independently of the export settings screen.
+class _ExportStatusDialog extends StatefulWidget {
+  const _ExportStatusDialog({
+    required this.options,
+    required this.exporter,
+    required this.openDirectory,
+  });
+
+  final ExportOptions options;
+  final StandardBedrockExporter exporter;
+  final Future<void> Function(String) openDirectory;
+
+  @override
+  State<_ExportStatusDialog> createState() => _ExportStatusDialogState();
+}
+
+class _ExportStatusDialogState extends State<_ExportStatusDialog> {
+  bool _running = true;
+  bool _openingFolder = false;
+  double _progress = 0;
+  String _status = 'Preparing export...';
+  String? _exportedFile;
+  String? _error;
+  String? _folderWarning;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _runExport();
+    });
+  }
+
+  Future<void> _runExport() async {
+    try {
+      final result = await widget.exporter.export(
+        widget.options,
+        onProgress: (progress, message) {
+          if (!mounted) return;
+          setState(() {
+            _progress = progress.clamp(0.0, 1.0).toDouble();
+            _status = message;
+          });
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        _exportedFile = result.path;
+        _progress = 1;
+        _status = 'Export completed successfully!';
+      });
+      if (widget.options.openFolderAfterExport) {
+        await _openFolder();
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error.toString();
+        _status = 'Export failed';
+      });
+    } finally {
+      if (mounted) setState(() => _running = false);
+    }
+  }
+
+  Future<void> _openFolder() async {
+    if (_openingFolder) return;
+    setState(() {
+      _openingFolder = true;
+      _folderWarning = null;
+    });
+    try {
+      await widget.openDirectory(widget.options.outputDirectory);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _folderWarning = 'Unable to open folder: $error');
+      }
+    } finally {
+      if (mounted) setState(() => _openingFolder = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final busy = _running || _openingFolder;
+    final succeeded = _exportedFile != null;
+
+    return PopScope(
+      canPop: !busy,
+      child: AlertDialog(
+        icon: Icon(
+          _error != null
+              ? Icons.error_outline
+              : succeeded
+                  ? Icons.check_circle_outline
+                  : Icons.inventory_2_outlined,
+          size: 42,
+          color: _error != null
+              ? theme.colorScheme.error
+              : theme.colorScheme.primary,
+        ),
+        title: Text(_error != null
+            ? 'Export failed'
+            : succeeded
+                ? 'Export completed'
+                : 'Exporting add-on'),
+        content: SizedBox(
+          width: 440,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(widget.options.projectName,
+                    style: theme.textTheme.titleMedium),
+                const SizedBox(height: 16),
+                LinearProgressIndicator(value: _progress),
+                const SizedBox(height: 10),
+                Text('${(_progress * 100).round()}% — $_status'),
+                if (_exportedFile != null) ...[
+                  const SizedBox(height: 16),
+                  const Text('Exported file:'),
+                  SelectableText(_exportedFile!),
+                ],
+                if (_error != null) ...[
+                  const SizedBox(height: 16),
+                  SelectableText(_error!,
+                      style: TextStyle(color: theme.colorScheme.error)),
+                ],
+                if (_folderWarning != null) ...[
+                  const SizedBox(height: 12),
+                  SelectableText(_folderWarning!),
+                ],
+                if (_openingFolder) ...[
+                  const SizedBox(height: 12),
+                  const Text('Opening destination folder...'),
+                ],
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          if (succeeded)
+            OutlinedButton.icon(
+              onPressed: busy ? null : _openFolder,
+              icon: const Icon(Icons.folder_open),
+              label: const Text('Open folder'),
+            ),
+          FilledButton(
+            onPressed: busy ? null : () => Navigator.of(context).pop(),
+            child: Text(_error != null ? 'Close' : 'Done'),
+          ),
+        ],
       ),
     );
   }
