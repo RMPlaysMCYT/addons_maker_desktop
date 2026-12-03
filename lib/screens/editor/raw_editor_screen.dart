@@ -4,6 +4,7 @@ import 'package:addons_maker_desktop/services/bedrock_schema/schema_completion_s
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_loader.dart';
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_registry.dart';
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_snippet.prompt.dart';
+import 'package:addons_maker_desktop/services/bedrock_schema/schema_edit_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:flutter/services.dart';
@@ -27,6 +28,7 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
   List<CodePrompt> _prompts = [];
   Map<String, dynamic>? _activeSchema;
   final _snippets = const BedrockSchemaSnippetService();
+  final _editService = const BedrockJsonEditService();
   String _schemaStatus = 'Detecting schema...';
   final FocusNode _editorFocusNode = FocusNode(debugLabel: 'BedrockRawEditor');
 
@@ -109,6 +111,7 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
   Future<void> _showManualCompletions() async {
     final schema = _activeSchema;
     if (schema == null || _prompts.isEmpty) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No Bedrock schema loaded for this file.')),
       );
@@ -116,120 +119,83 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
     }
 
     final editor = widget.controller;
+    final requestedFile = widget.filePath;
+    final originalText = editor.text;
     final selection = editor.selection;
     if (!selection.isCollapsed) return;
 
-    final lines = editor.text.replaceAll('\r\n', '\n').split('\n');
+    final lines = originalText.replaceAll('\r\n', '\n').split('\n');
     final lineIndex = selection.extentIndex;
     if (lineIndex < 0 || lineIndex >= lines.length) return;
 
     final line = lines[lineIndex];
     final offset = selection.extentOffset.clamp(0, line.length);
     final beforeCursor = line.substring(0, offset);
-
-    // Handles: minecraft:dura| and "minecraft:dura|
-    final unquotedPrefix = RegExp(r'[A-Za-z0-9_:]*$')
+    final token = RegExp(r'[A-Za-z0-9_:]*$')
             .firstMatch(beforeCursor)?.group(0) ?? '';
-    // Also handles: "minecraft:durability"|
-    final quotedMatch = RegExp(r'"([^"\r\n]+)"$').firstMatch(beforeCursor);
-    final prefix = unquotedPrefix.isNotEmpty
-        ? unquotedPrefix
-        : (quotedMatch?.group(1) ?? '');
+    final completedKey = RegExp(r'"([^"\r\n]+)"$')
+        .firstMatch(beforeCursor)?.group(1);
+    final query = token.isNotEmpty ? token : (completedKey ?? '');
 
-    final search = TextEditingController(text: prefix);
-    try {
-      final chosen = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) => StatefulBuilder(
-          builder: (dialogContext, redraw) {
-            final query = search.text.trim().toLowerCase();
-            final found = _prompts.where((prompt) =>
-              prompt.word.toLowerCase().contains(query)).toList();
-            return AlertDialog(
-              title: const Text('Bedrock Snippet Completions'),
-              content: SizedBox(
-                width: 460,
-                height: 430,
-                child: Column(children: [
-                  TextField(
-                    controller: search,
-                    autofocus: true,
-                    decoration: const InputDecoration(
-                      hintText: 'Search component or property...',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.search),
-                    ),
-                    onChanged: (_) => redraw(() {}),
-                  ),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text('${found.length} matching properties'),
-                  ),
-                  const SizedBox(height: 8),
-                  Expanded(child: ListView.builder(
-                    itemCount: found.length,
-                    itemBuilder: (context, index) {
-                      final prompt = found[index];
-                      return ListTile(
-                        dense: true,
-                        title: Text(prompt.word),
-                        subtitle: Text(prompt is CodeFieldPrompt
-                            ? prompt.type : 'Property'),
-                        onTap: () => Navigator.of(dialogContext).pop(prompt.word),
-                      );
-                    },
-                  )),
-                ]),
-              ),
-            );
-          },
-        ),
-      );
+    // The dialog owns its TextEditingController and disposes it when the
+    // dismissed route is actually removed, not when showDialog completes.
+    final chosen = await showDialog<String>(
+      context: context,
+      builder: (_) => _BedrockCompletionDialog(
+        prompts: _prompts,
+        initialQuery: query,
+      ),
+    );
 
-      if (!mounted || chosen == null ||
-          !identical(widget.controller, editor)) return;
-
-      // Quote-aware replacement. Resolve boundaries at the SAVED caret,
-      // since the search box takes focus while the dialog is open.
-      var start = offset - unquotedPrefix.length;
-      var end = offset;
-      if (unquotedPrefix.isEmpty && quotedMatch != null) {
-        start = quotedMatch.start;
-        end = offset;
-      } else if (start > 0 && line[start - 1] == '"') {
-        start -= 1; // Consume existing opening quote.
-        if (end < line.length && line[end] == '"') {
-          end += 1; // Consume existing closing quote.
-        }
-      }
-
-      // If there is already a JSON value, only replace the key's spelling.
-      // Never overwrite a component the user has already configured.
-      final alreadyHasValue = line.substring(end).trimLeft().startsWith(':');
-      final indent = RegExp(r'^[ \t]*').stringMatch(line) ?? '';
-      final replacement = alreadyHasValue
-          ? jsonEncode(chosen)
-          : _snippets.buildPropertySnippet(
-              schema: schema,
-              propertyName: chosen,
-              currentIndent: indent,
-            );
-
-      editor.replaceSelection(
-        replacement,
-        CodeLineSelection(
-          baseIndex: lineIndex,
-          extentIndex: lineIndex,
-          baseOffset: start,
-          extentOffset: end,
-        ),
-      );
-      _editorFocusNode.requestFocus();
-    } finally {
-      // The dialog is closed when we reach here.
-      search.dispose();
+    if (!mounted ||
+        chosen == null ||
+        widget.filePath != requestedFile ||
+        !identical(widget.controller, editor) ||
+        editor.text != originalText) {
+      return;
     }
+
+    final indent = RegExp(r'^[ \t]*').stringMatch(line) ?? '';
+    final snippet = _snippets.buildPropertySnippet(
+      schema: schema,
+      propertyName: chosen,
+      currentIndent: indent,
+    );
+    final plan = _editService.plan(
+      line: line,
+      caretOffset: offset,
+      propertyName: chosen,
+      snippet: snippet,
+      nextSibling: _editService.nextLineLooksLikeSibling(lines, lineIndex),
+    );
+
+    if (plan == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Place the cursor on a standalone JSON property key or empty line.'
+          ),
+        ),
+      );
+      return;
+    }
+
+    editor.replaceSelection(
+      plan.replacement,
+      CodeLineSelection(
+        baseIndex: lineIndex,
+        extentIndex: lineIndex,
+        baseOffset: plan.start,
+        extentOffset: plan.end,
+      ),
+    );
+
+    // Do not force focus while the dialog route is popping.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _editorFocusNode.canRequestFocus) {
+        _editorFocusNode.requestFocus();
+      }
+    });
   }
 
   @override
@@ -321,6 +287,88 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Owns its search controller for the entire lifetime of the dialog route.
+class _BedrockCompletionDialog extends StatefulWidget {
+  const _BedrockCompletionDialog({
+    required this.prompts,
+    required this.initialQuery,
+  });
+
+  final List<CodePrompt> prompts;
+  final String initialQuery;
+
+  @override
+  State<_BedrockCompletionDialog> createState() =>
+      _BedrockCompletionDialogState();
+}
+
+class _BedrockCompletionDialogState extends State<_BedrockCompletionDialog> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(text: widget.initialQuery);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final query = _searchController.text.trim().toLowerCase();
+    final matches = widget.prompts
+        .where((prompt) => prompt.word.toLowerCase().contains(query))
+        .toList();
+    return AlertDialog(
+      title: const Text('Bedrock Snippet Completions'),
+      content: SizedBox(
+        width: 460,
+        height: 430,
+        child: Column(
+          children: [
+            TextField(
+              controller: _searchController,
+              autofocus: true,
+              decoration: const InputDecoration(
+                hintText: 'Search component or property...',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.search),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text('${matches.length} matching properties'),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: ListView.builder(
+                itemCount: matches.length > 150 ? 150 : matches.length,
+                itemBuilder: (context, index) {
+                  final prompt = matches[index];
+                  return ListTile(
+                    dense: true,
+                    title: Text(prompt.word),
+                    subtitle: Text(
+                      prompt is CodeFieldPrompt ? prompt.type : 'Property',
+                    ),
+                    onTap: () => Navigator.of(context).pop(prompt.word),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

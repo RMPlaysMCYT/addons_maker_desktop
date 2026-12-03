@@ -9,9 +9,25 @@ class BedrockSchemaSnippetService {
     String currentIndent = '',
   }) {
     final definition = _findProperty(schema, propertyName);
-    final value = definition == null
+    dynamic value = definition == null
         ? <String, dynamic>{}
         : _starterValue(schema, definition, 0);
+
+    // Some historical Bedrock schemas reference other files that this simple
+    // resolver cannot follow. Do not suggest a misleading `minecraft:x: null`.
+    if (value == null && propertyName.startsWith('minecraft:')) {
+      value = <String, dynamic>{};
+    }
+
+    // Optional curated starter for the durability example. Schema examples or
+    // defaults still take priority when they resolve to a non-empty value.
+    if (propertyName == 'minecraft:durability' &&
+        (value == null || (value is Map && value.isEmpty))) {
+      value = <String, dynamic>{
+        'damage_chance': {'min': 10, 'max': 50},
+        'max_durability': 36,
+      };
+    }
 
     final jsonValue = const JsonEncoder.withIndent('  ').convert(value);
     // JSON encoder starts nested lines at column 0. Align those lines

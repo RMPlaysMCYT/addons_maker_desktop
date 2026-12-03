@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:re_editor/re_editor.dart';
+
 class BedrockJsonAutocompleteBuilder implements CodeAutocompletePromptsBuilder {
   const BedrockJsonAutocompleteBuilder(this.prompts);
 
@@ -15,16 +16,22 @@ class BedrockJsonAutocompleteBuilder implements CodeAutocompletePromptsBuilder {
 
     final offset = selection.extentOffset.clamp(0, codeLine.text.length);
     final before = codeLine.text.substring(0, offset);
-    final match = RegExp(r'[A-Za-z0-9_:]*$').firstMatch(before);
-    final input = match?.group(0) ?? '';
-    if (input.isEmpty) return null;
+    final after = codeLine.text.substring(offset).trimLeft();
+    final token = RegExp(r'^[ \t]*([A-Za-z0-9_:]+)$').firstMatch(before);
+    if (token == null) return null;
+    if (after.startsWith(':')) return null; // Existing property with a value.
+    if (after.isNotEmpty &&
+        !after.startsWith(',') &&
+        !after.startsWith('}') &&
+        !after.startsWith(']')) {
+      return null;
+    }
 
-    final query = input.toLowerCase();
+    final input = token.group(1)!;
     final matches = prompts
-        .where((p) => p.word.toLowerCase().startsWith(query))
-        .take(100)
+        .where((p) => p.word.toLowerCase().startsWith(input.toLowerCase()))
+        .take(80)
         .toList();
-
     if (matches.isEmpty) return null;
 
     return CodeAutocompleteEditingValue(

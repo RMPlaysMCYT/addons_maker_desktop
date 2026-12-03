@@ -1,7 +1,8 @@
-import 'package:addons_maker_desktop/services/bedrock_schema/bedrock_schema_snippets_service.dart';
 import 'package:flutter/services.dart';
 import 'package:re_editor/re_editor.dart';
 
+import 'bedrock_schema_snippets_service.dart';
+import 'schema_edit_service.dart';
 
 class BedrockJsonSnippetPrompt extends CodeFieldPrompt {
   BedrockJsonSnippetPrompt({
@@ -13,40 +14,46 @@ class BedrockJsonSnippetPrompt extends CodeFieldPrompt {
 
   final Map<String, dynamic> schema;
   final CodeLineEditingController controller;
-  static const snippetService = BedrockSchemaSnippetService();
+  static const _snippetService = BedrockSchemaSnippetService();
+  static const _editService = BedrockJsonEditService();
 
   @override
   CodeAutocompleteResult get autocomplete {
     final selection = controller.selection;
-    if (!selection.isCollapsed) {
-      return CodeAutocompleteResult.fromWord(word);
-    }
-
+    if (!selection.isCollapsed) return CodeAutocompleteResult.fromWord(word);
     final lines = controller.text.replaceAll('\r\n', '\n').split('\n');
-    final lineIndex = selection.extentIndex;
-    if (lineIndex < 0 || lineIndex >= lines.length) {
+    final index = selection.extentIndex;
+    if (index < 0 || index >= lines.length) {
       return CodeAutocompleteResult.fromWord(word);
     }
 
-    final line = lines[lineIndex];
+    final line = lines[index];
     final offset = selection.extentOffset.clamp(0, line.length);
     final before = line.substring(0, offset);
-
-    final insideQuotedText = RegExp(r'"[^"\r\n]*$').hasMatch(before);
-    if (insideQuotedText) {
-      return CodeAutocompleteResult.fromWord(word);
-    }
+    final tokenMatch = RegExp(r'^[ \t]*([A-Za-z0-9_:]+)$').firstMatch(before);
+    if (tokenMatch == null) return CodeAutocompleteResult.fromWord(word);
 
     final indent = RegExp(r'^[ \t]*').stringMatch(line) ?? '';
-    final snippet = snippetService.buildPropertySnippet(
+    final snippet = _snippetService.buildPropertySnippet(
       schema: schema,
       propertyName: word,
       currentIndent: indent,
     );
+    final edit = _editService.plan(
+      line: line,
+      caretOffset: offset,
+      propertyName: word,
+      snippet: snippet,
+      nextSibling: _editService.nextLineLooksLikeSibling(lines, index),
+    );
+    if (edit == null || edit.replacement != snippet &&
+        !edit.replacement.startsWith(snippet)) {
+      return CodeAutocompleteResult.fromWord(word);
+    }
     return CodeAutocompleteResult(
-      input: snippet,
+      input: edit.replacement,
       word: word,
-      selection: TextSelection.collapsed(offset: snippet.length),
+      selection: TextSelection.collapsed(offset: edit.replacement.length),
     );
   }
 }

@@ -85,8 +85,34 @@ class BedrockSchemaCompletionService {
           enqueue(value);
         }
       }
-      enqueue(node['items']);
-      enqueue(node['additionalProperties']);
+      for (final keyword in [
+        'items',
+        'additionalProperties',
+        'additionalItems',
+        'contains',
+        'if',
+        'then',
+        'else',
+        'dependentSchemas',
+        'prefixItems',
+        'unevaluatedProperties',
+      ]) {
+        final value = node[keyword];
+
+        if (value is Map) {
+          if (keyword == 'dependentSchemas') {
+            for (final definition in value.values) {
+              enqueue(definition);
+            }
+          } else {
+            enqueue(value);
+          }
+        } else if (value is List) {
+          for (final definition in value) {
+            enqueue(definition);
+          }
+        }
+      }
     }
 
     final sorted = results.entries.toList()
