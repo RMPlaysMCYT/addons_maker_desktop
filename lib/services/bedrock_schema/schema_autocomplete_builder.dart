@@ -15,23 +15,24 @@ class BedrockJsonAutocompleteBuilder implements CodeAutocompletePromptsBuilder {
     if (!selection.isCollapsed) return null;
 
     final offset = selection.extentOffset.clamp(0, codeLine.text.length);
-    final before = codeLine.text.substring(0, offset);
-    final after = codeLine.text.substring(offset).trimLeft();
-    final token = RegExp(r'^[ \t]*([A-Za-z0-9_:]+)$').firstMatch(before);
-    if (token == null) return null;
-    if (after.startsWith(':')) return null; // Existing property with a value.
-    if (after.isNotEmpty &&
-        !after.startsWith(',') &&
-        !after.startsWith('}') &&
-        !after.startsWith(']')) {
-      return null;
-    }
 
-    final input = token.group(1)!;
+    final before = codeLine.text.substring(0, offset);
+
+    final match = RegExp(r'^[ \t]*("?[A-Za-z0-9_:.-]*)$').firstMatch(before);
+
+    if (match == null) return null;
+
+    final input = match.group(1) ?? '';
+
+    if (input.isEmpty) return null;
+
+    final query = input.startsWith('"') ? input.substring(1) : input;
+
     final matches = prompts
-        .where((p) => p.word.toLowerCase().startsWith(input.toLowerCase()))
-        .take(80)
+        .where((p) => p.word.toLowerCase().startsWith(query.toLowerCase()))
+        .take(100)
         .toList();
+
     if (matches.isEmpty) return null;
 
     return CodeAutocompleteEditingValue(

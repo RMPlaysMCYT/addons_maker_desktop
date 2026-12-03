@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 class BedrockJsonEditPlan {
   const BedrockJsonEditPlan({
     required this.start,
@@ -39,7 +40,7 @@ class BedrockJsonEditService {
     final left = line.substring(0, caretOffset);
     var start = caretOffset;
     var end = caretOffset;
-    final tokenMatch = RegExp(r'[A-Za-z0-9_:]*$').firstMatch(left);
+    final tokenMatch = RegExp(r'[A-Za-z0-9_:.-]*$').firstMatch(left);
     final token = tokenMatch?.group(0) ?? '';
 
     if (token.isNotEmpty) {
@@ -56,7 +57,6 @@ class BedrockJsonEditService {
       if (completeKey != null) {
         start = completeKey.start;
       } else if (end < line.length && line[end] == '"') {
-        // Support an empty quoted key: "|"
         if (start > 0 && line[start - 1] == '"') {
           start--;
           end++;
