@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:addons_maker_desktop/services/bedrock_schema/bedrock_schema_snippets_service.dart';
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_completion_service.dart';
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_loader.dart';
@@ -76,7 +77,9 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
     try {
       final schema = await BedrockSchemaLoader.instance.load(schemaPath);
 
-      final rawPrompts = const BedrockSchemaCompletionService().getPrompts(schema);
+      final rawPrompts = const BedrockSchemaCompletionService().getPrompts(
+        schema,
+      );
       final prompts = rawPrompts.map<CodePrompt>((prompt) {
         return BedrockJsonSnippetPrompt(
           word: prompt.word,
@@ -113,7 +116,9 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
     if (schema == null || _prompts.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No Bedrock schema loaded for this file.')),
+        const SnackBar(
+          content: Text('No Bedrock schema loaded for this file.'),
+        ),
       );
       return;
     }
@@ -131,20 +136,19 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
     final line = lines[lineIndex];
     final offset = selection.extentOffset.clamp(0, line.length);
     final beforeCursor = line.substring(0, offset);
-    final token = RegExp(r'[A-Za-z0-9_:]*$')
-            .firstMatch(beforeCursor)?.group(0) ?? '';
+    final token =
+        RegExp(r'[A-Za-z0-9_:]*$').firstMatch(beforeCursor)?.group(0) ?? '';
     final completedKey = RegExp(r'"([^"\r\n]+)"$')
-        .firstMatch(beforeCursor)?.group(1);
+        .firstMatch(beforeCursor)
+        ?.group(1);
     final query = token.isNotEmpty ? token : (completedKey ?? '');
 
     // The dialog owns its TextEditingController and disposes it when the
     // dismissed route is actually removed, not when showDialog completes.
     final chosen = await showDialog<String>(
       context: context,
-      builder: (_) => _BedrockCompletionDialog(
-        prompts: _prompts,
-        initialQuery: query,
-      ),
+      builder: (_) =>
+          _BedrockCompletionDialog(prompts: _prompts, initialQuery: query),
     );
 
     if (!mounted ||
@@ -173,7 +177,7 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Place the cursor on a standalone JSON property key or empty line.'
+            'Place the cursor on a standalone JSON property key or empty line.',
           ),
         ),
       );
@@ -225,64 +229,70 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
         Expanded(
           child: CallbackShortcuts(
             bindings: {
-              const SingleActivator(
-                LogicalKeyboardKey.space,
-                control: true,
-              ): _showManualCompletions,
+              const SingleActivator(LogicalKeyboardKey.space, control: true):
+                  _showManualCompletions,
             },
             child: CodeAutocomplete(
-            promptsBuilder: BedrockJsonAutocompleteBuilder(_prompts),
-            viewBuilder: (context, notifier, onSelected) {
-              return PreferredSize(
-                preferredSize: const Size(320, 220),
-                child: Material(
-                  elevation: 6,
-                  borderRadius: BorderRadius.circular(8),
-                  clipBehavior: Clip.antiAlias,
-                  child: ValueListenableBuilder(
-                    valueListenable: notifier,
-                    builder: (context, value, _) {
-                      final prompts = value.prompts.take(8).toList();
+              promptsBuilder: BedrockJsonAutocompleteBuilder(_prompts),
+              viewBuilder: (context, notifier, onSelected) {
+                return PreferredSize(
+                  preferredSize: const Size(320, 220),
+                  child: Material(
+                    elevation: 6,
+                    borderRadius: BorderRadius.circular(8),
+                    clipBehavior: Clip.antiAlias,
+                    child: ValueListenableBuilder(
+                      valueListenable: notifier,
+                      builder: (context, value, _) {
+                        final prompts = value.prompts.take(8).toList();
 
-                      return SizedBox(
-                        width: 320,
-                        height: 220,
-                        child: ListView.builder(
-                          itemCount: prompts.length,
-                          itemBuilder: (context, index) {
-                            final prompt = prompts[index];
+                        return SizedBox(
+                          width: 320,
+                          height: 220,
+                          child: ListView.builder(
+                            itemCount: prompts.length,
+                            itemBuilder: (context, index) {
+                              final prompt = prompts[index];
 
-                            return ListTile(
-                              dense: true,
-                              selected: index == value.index,
-                              title: Text(prompt.word),
-                              subtitle: Text(
-                                prompt is CodeFieldPrompt
-                                    ? prompt.type
-                                    : 'Suggestion',
-                              ),
-                              onTap: () => onSelected(prompt.autocomplete),
-                            );
-                          },
-                        ),
-                      );
-                    },
+                              return ListTile(
+                                dense: true,
+                                selected: index == value.index,
+                                title: Text(prompt.word),
+                                subtitle: Text(
+                                  prompt is CodeFieldPrompt
+                                      ? prompt.type
+                                      : 'Suggestion',
+                                ),
+                                onTap: () {
+                                  if (prompt is BedrockJsonSnippetPrompt) {
+                                    prompt.insertSnippet();
+                                  } else {
+                                    onSelected(
+                                      value.copyWith(index: index).autocomplete,
+                                    );
+                                  }
+                                },
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    ),
                   ),
+                );
+              },
+              child: CodeEditor(
+                controller: widget.controller,
+                focusNode: _editorFocusNode,
+                wordWrap: false,
+                style: const CodeEditorStyle(
+                  backgroundColor: Color(0xFFF8F8F4),
+                  textColor: Color(0xFF28323A),
+                  cursorColor: Color(0xFF366B52),
+                  selectionColor: Color(0x663B8867),
+                  fontSize: 14,
                 ),
-              );
-            },
-            child: CodeEditor(
-              controller: widget.controller,
-              focusNode: _editorFocusNode,
-              wordWrap: false,
-              style: const CodeEditorStyle(
-                backgroundColor: Color(0xFFF8F8F4),
-                textColor: Color(0xFF28323A),
-                cursorColor: Color(0xFF366B52),
-                selectionColor: Color(0x663B8867),
-                fontSize: 14,
               ),
-            ),
             ),
           ),
         ),
