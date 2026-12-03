@@ -617,9 +617,7 @@ class TemplateInstaller {
         languageEntries['tile.$id.name'] = label;
         languageEntries[craftingKey] = '$label Crafting';
 
-      default:
-        throw UnsupportedError('Unknown template: ${request.template}');
-    }
+      }
 
     await _mergeLang(
       sharedFiles,

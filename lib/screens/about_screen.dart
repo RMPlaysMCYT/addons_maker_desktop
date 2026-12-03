@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:forui/forui.dart' show FButton;
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
