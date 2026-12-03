@@ -32,7 +32,8 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
-/assets/bedrock_templates
+/assets/bedrock_templates/bedrock_templates_v4.zip
+/assets/bedrock_templates/bedrock_templates_v5.zip
 
 # Symbolication related
 app.*.symbols
