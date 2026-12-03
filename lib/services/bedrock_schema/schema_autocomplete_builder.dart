@@ -28,10 +28,16 @@ class BedrockJsonAutocompleteBuilder implements CodeAutocompletePromptsBuilder {
 
     final query = input.startsWith('"') ? input.substring(1) : input;
 
-    final matches = prompts
-        .where((p) => p.word.toLowerCase().startsWith(query.toLowerCase()))
-        .take(100)
-        .toList();
+    final normalizedQuery = query.toLowerCase();
+    final matches = prompts.where((p){
+      final name = p.word.toLowerCase();
+      final shortname = name.startsWith('minecraft:')
+          ? name.substring('minecraft:'.length)
+          : name;
+
+      return name.startsWith(normalizedQuery) ||
+          shortname.startsWith(normalizedQuery);
+    }).take(100).toList();
 
     if (matches.isEmpty) return null;
 

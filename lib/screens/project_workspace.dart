@@ -106,6 +106,15 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
               });
             },
           ),
+          IconButton(
+            tooltip: 'Export project',
+            icon: const Icon(Icons.import_export_outlined),
+            onPressed: () {
+              setState(() {
+                _activeFile = null;
+              });
+            },
+          ),
         ],
       ),
 
