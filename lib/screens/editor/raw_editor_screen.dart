@@ -286,6 +286,11 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
                 wordWrap: false,
                 style: const CodeEditorStyle(
                   fontFamily: 'Fira Code',
+                  fontFamilyFallback: [
+                    'Consolas',
+                    'Monaco',
+                    'Courier New',
+                  ],
                   backgroundColor: Color(0xFFF8F8F4),
                   textColor: Color(0xFF28323A),
                   cursorColor: Color(0xFF366B52),
