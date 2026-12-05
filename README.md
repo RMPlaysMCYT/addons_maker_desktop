@@ -214,7 +214,7 @@ You can help improve Addons Maker Ultimate through:
 
 Before submitting a pull request, please read:
 
-- [Contribution Guidelines](CONTRIBUTING.md)
+- [Contribution Guidelines](CONTRIBUTING)
 - [AI Usage Policy](AI_POLICY.md)
 - [License](LICENSE)
 
