@@ -290,6 +290,9 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
                     'Consolas',
                     'Monaco',
                     'Courier New',
+                    'Menlo',
+                    'DejaVu Sans Mono',
+                    'Liberation Mono'
                   ],
                   backgroundColor: Color(0xFFF8F8F4),
                   textColor: Color(0xFF28323A),
