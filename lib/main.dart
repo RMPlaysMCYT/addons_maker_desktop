@@ -350,6 +350,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   onPress: _aboutScreen,
                                   child: const Text('About'),
                                 ),
+                                const SizedBox(width: 8),
                                 FButton(
                                   prefix: const Icon(Icons.settings),
                                   onPress: () => Navigator.push(
