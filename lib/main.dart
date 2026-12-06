@@ -1,3 +1,4 @@
+import 'package:addons_maker_desktop/services/app_settings.dart';
 import 'package:addons_maker_desktop/screens/about_screen.dart';
 import 'package:addons_maker_desktop/screens/create_project_screen.dart';
 import 'package:addons_maker_desktop/screens/project_workspace.dart';
@@ -14,7 +15,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AppSettings.instance.load();
   runApp(const Application());
 }
 
@@ -23,33 +26,44 @@ class Application extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    /// Try changing this and hot reloading the application.
-    ///
-    /// To create a custom theme:
-    /// ```shell
-    /// dart forui theme create
-    /// ```
-    final (lightTheme, darkTheme) =
-        const <TargetPlatform>{
-          .android,
-          .iOS,
-          .fuchsia,
-        }.contains(defaultTargetPlatform)
-        ? (FTheme.neutral.light.touch, FTheme.neutral.dark.touch)
-        : (FTheme.neutral.light.desktop, FTheme.neutral.dark.desktop);
-
-    return MaterialApp(
-      supportedLocales: FLocalizations.supportedLocales,
-      localizationsDelegates: const [...FLocalizations.localizationsDelegates],
-      theme: lightTheme.toApproximateMaterialTheme(),
-      darkTheme: darkTheme.toApproximateMaterialTheme(),
-      debugShowCheckedModeBanner: false,
-      builder: (context, child) => FTheme(
-        data: Theme.brightnessOf(context) == .light ? lightTheme : darkTheme,
-        child: FToaster(child: FTooltipGroup(child: child!)),
-      ),
-      home: const HomeScreen(),
-    );
+    final settings = AppSettings.instance;
+    return ListenableBuilder(listenable: settings, builder: (context, _) {
+      final touch = const <TargetPlatform>{TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.fuchsia}.contains(defaultTargetPlatform);
+      final (lightBase, darkBase) = touch ? (FTheme.neutral.light.touch, FTheme.neutral.dark.touch) : (FTheme.neutral.light.desktop, FTheme.neutral.dark.desktop);
+      FThemeData customize(FThemeData base) {
+        final scheme = ColorScheme.fromSeed(seedColor: Color(settings.accent), brightness: base.colors.brightness);
+        return FThemeData(
+          touch: touch,
+          colors: base.colors.copyWith(primary: scheme.primary, primaryForeground: scheme.onPrimary),
+          typography: settings.uiFont == 'Default' ? base.typography : base.typography.copyWith(
+            body: FTypeface.inherit(colors: base.colors, touch: touch, fontFamily: settings.uiFont),
+            display: FTypeface.inherit(colors: base.colors, touch: touch, fontFamily: settings.uiFont),
+          ),
+        );
+      }
+      final lightTheme = customize(lightBase);
+      final darkTheme = customize(darkBase);
+      ThemeData material(FThemeData data) {
+        final theme = data.toApproximateMaterialTheme();
+        return settings.uiFont == 'Default' ? theme : theme.copyWith(textTheme: theme.textTheme.apply(fontFamily: settings.uiFont), primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: settings.uiFont));
+      }
+      return MaterialApp(
+        supportedLocales: FLocalizations.supportedLocales,
+        localizationsDelegates: const [...FLocalizations.localizationsDelegates],
+        theme: material(lightTheme),
+        darkTheme: material(darkTheme),
+        themeMode: settings.themeMode,
+        debugShowCheckedModeBanner: false,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * settings.textScale)),
+          child: FTheme(
+            data: Theme.brightnessOf(context) == Brightness.light ? lightTheme : darkTheme,
+            child: FToaster(child: FTooltipGroup(child: child!)),
+          ),
+        ),
+        home: const HomeScreen(),
+      );
+    });
   }
 }
 

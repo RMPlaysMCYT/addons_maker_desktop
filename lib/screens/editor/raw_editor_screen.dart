@@ -1,3 +1,4 @@
+import 'package:addons_maker_desktop/services/app_settings.dart';
 import 'dart:convert';
 import 'package:addons_maker_desktop/services/bedrock_schema/bedrock_schema_snippets_service.dart';
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_completion_service.dart';
@@ -203,6 +204,9 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final settings = AppSettings.instance;
+    return ListenableBuilder(listenable: settings, builder: (context, _) {
+    final dark = settings.editorIsDark(context);
     return Column(
       children: [
         Container(
@@ -280,24 +284,28 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
                   ),
                 );
               },
-              child: CodeEditor(
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+                child: CodeEditor(
                 controller: widget.controller,
                 focusNode: _editorFocusNode,
-                wordWrap: false,
-                style: const CodeEditorStyle(
-                  fontFamily: 'JetBrainsMono',
-                  backgroundColor: Color(0xFFF8F8F4),
-                  textColor: Color(0xFF28323A),
-                  cursorColor: Color(0xFF366B52),
-                  selectionColor: Color(0x663B8867),
-                  fontSize: 12,
+                wordWrap: settings.wordWrap,
+                style: CodeEditorStyle(
+                  fontFamily: settings.editorFont,
+                  backgroundColor: dark ? const Color(0xFF252526) : const Color(0xFFF8F8F4),
+                  textColor: dark ? const Color(0xFFD4D4D4) : const Color(0xFF28323A),
+                  cursorColor: dark ? const Color(0xFFFFFFFF) : const Color(0xFF366B52),
+                  selectionColor: dark ? const Color(0x665B9BD5) : const Color(0x663B8867),
+                  fontSize: settings.editorSize,
                 ),
+              ),
               ),
             ),
           ),
         ),
       ],
     );
+    });
   }
 }
 
