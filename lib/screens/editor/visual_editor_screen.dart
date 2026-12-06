@@ -1,13 +1,9 @@
-
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
 class VisualEditorScreen extends StatelessWidget {
-  const VisualEditorScreen({
-    super.key,
-    required this.source,
-  });
+  const VisualEditorScreen({super.key, required this.source});
 
   final String source;
 
@@ -17,18 +13,14 @@ class VisualEditorScreen extends StatelessWidget {
       final json = jsonDecode(source);
 
       if (json is! Map<String, dynamic>) {
-        return const Center(
-          child: Text('Unsupported document structure'),
-        );
+        return const Center(child: Text('Unsupported document structure'));
       }
 
       final entity = json['minecraft:entity'];
 
       if (entity is! Map) {
         return const Center(
-          child: Text(
-            'Visual editing is not available for this file yet.',
-          ),
+          child: Text('Visual editing is not available for this file yet.'),
         );
       }
 
@@ -39,21 +31,14 @@ class VisualEditorScreen extends StatelessWidget {
           ? description['identifier']?.toString() ?? ''
           : '';
 
-      final health = components is Map
-          ? components['minecraft:health']
-          : null;
+      final health = components is Map ? components['minecraft:health'] : null;
 
-      final hp = health is Map
-          ? health['value']?.toString() ?? ''
-          : '';
+      final hp = health is Map ? health['value']?.toString() ?? '' : '';
 
       return ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Entity Overview',
-            style: TextStyle(fontSize: 22),
-          ),
+          const Text('Entity Overview', style: TextStyle(fontSize: 22)),
           const SizedBox(height: 20),
 
           TextFormField(
@@ -85,9 +70,7 @@ class VisualEditorScreen extends StatelessWidget {
         ],
       );
     } catch (_) {
-      return const Center(
-        child: Text('Invalid JSON document'),
-      );
+      return const Center(child: Text('Invalid JSON document'));
     }
   }
 }

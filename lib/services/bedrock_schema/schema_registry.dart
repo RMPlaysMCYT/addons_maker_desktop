@@ -1,17 +1,12 @@
-
 class BedrockSchemaRegistry {
   static String? find(String filePath) {
-    final path = filePath
-        .replaceAll('\\', '/')
-        .toLowerCase();
+    final path = filePath.replaceAll('\\', '/').toLowerCase();
 
     final fileName = path.split('/').last;
 
-    final isBP = path.contains('/bp/') ||
-        path.contains('/behavior_packs/');
+    final isBP = path.contains('/bp/') || path.contains('/behavior_packs/');
 
-    final isRP = path.contains('/rp/') ||
-        path.contains('/resource_packs/');
+    final isRP = path.contains('/rp/') || path.contains('/resource_packs/');
 
     if (isBP) {
       if (path.contains('/blocks/')) {
@@ -47,8 +42,7 @@ class BedrockSchemaRegistry {
         return 'resource/entity/entity.json';
       }
 
-      if (path.contains('/models/') &&
-          fileName.endsWith('.json')) {
+      if (path.contains('/models/') && fileName.endsWith('.json')) {
         return 'resource/models/entity/model_entity.json';
       }
 

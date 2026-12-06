@@ -1,5 +1,7 @@
 import 'package:addons_maker_desktop/services/app_settings.dart';
+
 import 'dart:convert';
+
 import 'package:addons_maker_desktop/services/bedrock_schema/bedrock_schema_snippets_service.dart';
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_completion_service.dart';
 import 'package:addons_maker_desktop/services/bedrock_schema/schema_loader.dart';
@@ -205,107 +207,123 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final settings = AppSettings.instance;
-    return ListenableBuilder(listenable: settings, builder: (context, _) {
-    final dark = settings.editorIsDark(context);
-    return Column(
-      children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Text(
-            _schemaStatus,
-            style: const TextStyle(fontSize: 12),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        const Divider(height: 1),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: _prompts.isEmpty ? null : _showManualCompletions,
-            icon: const Icon(Icons.code),
-            label: const Text('Suggestions (Ctrl+Space)'),
-          ),
-        ),
-
-        Expanded(
-          child: CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.space, control: true):
-                  _showManualCompletions,
-            },
-            child: CodeAutocomplete(
-              promptsBuilder: BedrockJsonAutocompleteBuilder(_prompts),
-              viewBuilder: (context, notifier, onSelected) {
-                return PreferredSize(
-                  preferredSize: const Size(320, 220),
-                  child: Material(
-                    elevation: 6,
-                    borderRadius: BorderRadius.circular(8),
-                    clipBehavior: Clip.antiAlias,
-                    child: ValueListenableBuilder(
-                      valueListenable: notifier,
-                      builder: (context, value, _) {
-                        final prompts = value.prompts.take(8).toList();
-
-                        return SizedBox(
-                          width: 320,
-                          height: 220,
-                          child: ListView.builder(
-                            itemCount: prompts.length,
-                            itemBuilder: (context, index) {
-                              final prompt = prompts[index];
-
-                              return ListTile(
-                                dense: true,
-                                selected: index == value.index,
-                                title: Text(prompt.word),
-                                subtitle: Text(
-                                  prompt is CodeFieldPrompt
-                                      ? prompt.type
-                                      : 'Suggestion',
-                                ),
-                                onTap: () {
-                                  if (prompt is BedrockJsonSnippetPrompt) {
-                                    prompt.insertSnippet();
-                                  } else {
-                                    onSelected(
-                                      value.copyWith(index: index).autocomplete,
-                                    );
-                                  }
-                                },
-                              );
-                            },
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                );
-              },
-              child: MediaQuery(
-                data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
-                child: CodeEditor(
-                controller: widget.controller,
-                focusNode: _editorFocusNode,
-                wordWrap: settings.wordWrap,
-                style: CodeEditorStyle(
-                  fontFamily: settings.editorFont,
-                  backgroundColor: dark ? const Color(0xFF252526) : const Color(0xFFF8F8F4),
-                  textColor: dark ? const Color(0xFFD4D4D4) : const Color(0xFF28323A),
-                  cursorColor: dark ? const Color(0xFFFFFFFF) : const Color(0xFF366B52),
-                  selectionColor: dark ? const Color(0x665B9BD5) : const Color(0x663B8867),
-                  fontSize: settings.editorSize,
-                ),
-              ),
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) {
+        final dark = settings.editorIsDark(context);
+        return Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Text(
+                _schemaStatus,
+                style: const TextStyle(fontSize: 12),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-          ),
-        ),
-      ],
+            const Divider(height: 1),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _prompts.isEmpty ? null : _showManualCompletions,
+                icon: const Icon(Icons.code),
+                label: const Text('Suggestions (Ctrl+Space)'),
+              ),
+            ),
+
+            Expanded(
+              child: CallbackShortcuts(
+                bindings: {
+                  const SingleActivator(
+                    LogicalKeyboardKey.space,
+                    control: true,
+                  ): _showManualCompletions,
+                },
+                child: CodeAutocomplete(
+                  promptsBuilder: BedrockJsonAutocompleteBuilder(_prompts),
+                  viewBuilder: (context, notifier, onSelected) {
+                    return PreferredSize(
+                      preferredSize: const Size(320, 220),
+                      child: Material(
+                        elevation: 6,
+                        borderRadius: BorderRadius.circular(8),
+                        clipBehavior: Clip.antiAlias,
+                        child: ValueListenableBuilder(
+                          valueListenable: notifier,
+                          builder: (context, value, _) {
+                            final prompts = value.prompts.take(8).toList();
+
+                            return SizedBox(
+                              width: 320,
+                              height: 220,
+                              child: ListView.builder(
+                                itemCount: prompts.length,
+                                itemBuilder: (context, index) {
+                                  final prompt = prompts[index];
+
+                                  return ListTile(
+                                    dense: true,
+                                    selected: index == value.index,
+                                    title: Text(prompt.word),
+                                    subtitle: Text(
+                                      prompt is CodeFieldPrompt
+                                          ? prompt.type
+                                          : 'Suggestion',
+                                    ),
+                                    onTap: () {
+                                      if (prompt is BedrockJsonSnippetPrompt) {
+                                        prompt.insertSnippet();
+                                      } else {
+                                        onSelected(
+                                          value
+                                              .copyWith(index: index)
+                                              .autocomplete,
+                                        );
+                                      }
+                                    },
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                  child: MediaQuery(
+                    data: MediaQuery.of(context)
+                        .copyWith(textScaler: TextScaler.noScaling),
+                    child: CodeEditor(
+                      controller: widget.controller,
+                      focusNode: _editorFocusNode,
+                      wordWrap: settings.wordWrap,
+                      style: CodeEditorStyle(
+                        fontFamily: settings.editorFont,
+                        backgroundColor: dark
+                            ? const Color(0xFF252526)
+                            : const Color(0xFFF8F8F4),
+                        textColor: dark
+                            ? const Color(0xFFD4D4D4)
+                            : const Color(0xFF28323A),
+                        cursorColor: dark
+                            ? const Color(0xFFFFFFFF)
+                            : const Color(0xFF366B52),
+                        selectionColor: dark
+                            ? const Color(0x665B9BD5)
+                            : const Color(0x663B8867),
+                        fontSize: settings.editorSize,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
-    });
   }
 }
 

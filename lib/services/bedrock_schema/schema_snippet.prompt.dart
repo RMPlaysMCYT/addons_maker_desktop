@@ -14,11 +14,9 @@ class BedrockJsonSnippetPrompt extends CodeFieldPrompt {
   final Map<String, dynamic> schema;
   final CodeLineEditingController controller;
 
-  static const _snippetService =
-      BedrockSchemaSnippetService();
+  static const _snippetService = BedrockSchemaSnippetService();
 
-  static const _editService =
-      BedrockJsonEditService();
+  static const _editService = BedrockJsonEditService();
 
   // Default word completion.
   // Avoid passing multiline snippets into Re-Editor's
@@ -34,9 +32,7 @@ class BedrockJsonSnippetPrompt extends CodeFieldPrompt {
 
     if (!selection.isCollapsed) return;
 
-    final lines = controller.text
-        .replaceAll('\r\n', '\n')
-        .split('\n');
+    final lines = controller.text.replaceAll('\r\n', '\n').split('\n');
 
     final index = selection.extentIndex;
 
@@ -46,11 +42,9 @@ class BedrockJsonSnippetPrompt extends CodeFieldPrompt {
 
     final line = lines[index];
 
-    final offset = selection.extentOffset
-        .clamp(0, line.length);
+    final offset = selection.extentOffset.clamp(0, line.length);
 
-    final indent =
-        RegExp(r'^[ \t]*').stringMatch(line) ?? '';
+    final indent = RegExp(r'^[ \t]*').stringMatch(line) ?? '';
 
     // Generate the complete JSON property.
     final snippet = _snippetService.buildPropertySnippet(
@@ -65,18 +59,13 @@ class BedrockJsonSnippetPrompt extends CodeFieldPrompt {
       caretOffset: offset,
       propertyName: word,
       snippet: snippet,
-      nextSibling: _editService.nextLineLooksLikeSibling(
-        lines,
-        index,
-      ),
+      nextSibling: _editService.nextLineLooksLikeSibling(lines, index),
     );
 
     if (edit == null) return;
 
     // Validate offsets before modifying the editor.
-    if (edit.start < 0 ||
-        edit.end > line.length ||
-        edit.start > edit.end) {
+    if (edit.start < 0 || edit.end > line.length || edit.start > edit.end) {
       return;
     }
 

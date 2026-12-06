@@ -27,43 +27,85 @@ class Application extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = AppSettings.instance;
-    return ListenableBuilder(listenable: settings, builder: (context, _) {
-      final touch = const <TargetPlatform>{TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.fuchsia}.contains(defaultTargetPlatform);
-      final (lightBase, darkBase) = touch ? (FTheme.neutral.light.touch, FTheme.neutral.dark.touch) : (FTheme.neutral.light.desktop, FTheme.neutral.dark.desktop);
-      FThemeData customize(FThemeData base) {
-        final scheme = ColorScheme.fromSeed(seedColor: Color(settings.accent), brightness: base.colors.brightness);
-        return FThemeData(
-          touch: touch,
-          colors: base.colors.copyWith(primary: scheme.primary, primaryForeground: scheme.onPrimary),
-          typography: settings.uiFont == 'Default' ? base.typography : base.typography.copyWith(
-            body: FTypeface.inherit(colors: base.colors, touch: touch, fontFamily: settings.uiFont),
-            display: FTypeface.inherit(colors: base.colors, touch: touch, fontFamily: settings.uiFont),
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) {
+        final touch = const <TargetPlatform>{
+          TargetPlatform.android,
+          TargetPlatform.iOS,
+          TargetPlatform.fuchsia,
+        }.contains(defaultTargetPlatform);
+        final (lightBase, darkBase) = touch
+            ? (FTheme.neutral.light.touch, FTheme.neutral.dark.touch)
+            : (FTheme.neutral.light.desktop, FTheme.neutral.dark.desktop);
+        FThemeData customize(FThemeData base) {
+          final scheme = ColorScheme.fromSeed(
+            seedColor: Color(settings.accent),
+            brightness: base.colors.brightness,
+          );
+          return FThemeData(
+            touch: touch,
+            colors: base.colors.copyWith(
+              primary: scheme.primary,
+              primaryForeground: scheme.onPrimary,
+            ),
+            typography: settings.uiFont == 'Default'
+                ? base.typography
+                : base.typography.copyWith(
+                    body: FTypeface.inherit(
+                      colors: base.colors,
+                      touch: touch,
+                      fontFamily: settings.uiFont,
+                    ),
+                    display: FTypeface.inherit(
+                      colors: base.colors,
+                      touch: touch,
+                      fontFamily: settings.uiFont,
+                    ),
+                  ),
+          );
+        }
+
+        final lightTheme = customize(lightBase);
+        final darkTheme = customize(darkBase);
+        ThemeData material(FThemeData data) {
+          final theme = data.toApproximateMaterialTheme();
+          return settings.uiFont == 'Default'
+              ? theme
+              : theme.copyWith(
+                  textTheme: theme.textTheme.apply(fontFamily: settings.uiFont),
+                  primaryTextTheme: theme.primaryTextTheme.apply(
+                    fontFamily: settings.uiFont,
+                  ),
+                );
+        }
+
+        return MaterialApp(
+          supportedLocales: FLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            ...FLocalizations.localizationsDelegates,
+          ],
+          theme: material(lightTheme),
+          darkTheme: material(darkTheme),
+          themeMode: settings.themeMode,
+          debugShowCheckedModeBanner: false,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(
+                MediaQuery.textScalerOf(context).scale(1) * settings.textScale,
+              ),
+            ),
+            child: FTheme(
+              data: Theme.brightnessOf(context) == Brightness.light
+                  ? lightTheme
+                  : darkTheme,
+              child: FToaster(child: FTooltipGroup(child: child!)),
+            ),
           ),
+          home: const HomeScreen(),
         );
-      }
-      final lightTheme = customize(lightBase);
-      final darkTheme = customize(darkBase);
-      ThemeData material(FThemeData data) {
-        final theme = data.toApproximateMaterialTheme();
-        return settings.uiFont == 'Default' ? theme : theme.copyWith(textTheme: theme.textTheme.apply(fontFamily: settings.uiFont), primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: settings.uiFont));
-      }
-      return MaterialApp(
-        supportedLocales: FLocalizations.supportedLocales,
-        localizationsDelegates: const [...FLocalizations.localizationsDelegates],
-        theme: material(lightTheme),
-        darkTheme: material(darkTheme),
-        themeMode: settings.themeMode,
-        debugShowCheckedModeBanner: false,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * settings.textScale)),
-          child: FTheme(
-            data: Theme.brightnessOf(context) == Brightness.light ? lightTheme : darkTheme,
-            child: FToaster(child: FTooltipGroup(child: child!)),
-          ),
-        ),
-        home: const HomeScreen(),
-      );
-    });
+      },
+    );
   }
 }
 

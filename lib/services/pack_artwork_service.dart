@@ -70,15 +70,10 @@ class PackArtworkService {
     await mainIcon.copy(p.join(bpPath, 'pack_icon.png'));
     await mainIcon.copy(p.join(rpPath, 'pack_icon.png'));
 
-
-    if(await bugIcon.exists()){
-      await bugIcon.copy(
-        p.join(rpPath, 'bug_pack_icon.png'),
-      );
-      if(copyBugIcontoBP){
-        await bugIcon.copy(
-          p.join(bpPath, 'bug_pack_icon.png'),
-        );
+    if (await bugIcon.exists()) {
+      await bugIcon.copy(p.join(rpPath, 'bug_pack_icon.png'));
+      if (copyBugIcontoBP) {
+        await bugIcon.copy(p.join(bpPath, 'bug_pack_icon.png'));
       }
     }
   }

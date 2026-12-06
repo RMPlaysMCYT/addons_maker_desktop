@@ -616,8 +616,7 @@ class TemplateInstaller {
         );
         languageEntries['tile.$id.name'] = label;
         languageEntries[craftingKey] = '$label Crafting';
-
-      }
+    }
 
     await _mergeLang(
       sharedFiles,

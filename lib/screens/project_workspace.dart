@@ -176,7 +176,9 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
               children: [
                 // Tab bar
                 SizedBox(
-                  height: 42.0 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
+                  height:
+                      42.0 *
+                      MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: [
@@ -330,7 +332,9 @@ class ProjectTreeNode extends StatelessWidget {
               else if (entry is File)
                 ListTile(
                   dense: true,
-                  minTileHeight: 30.0 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
+                  minTileHeight:
+                      30.0 *
+                      MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
                   contentPadding: EdgeInsets.only(
                     left: 24.0 + depth * 10,
                     right: 8,

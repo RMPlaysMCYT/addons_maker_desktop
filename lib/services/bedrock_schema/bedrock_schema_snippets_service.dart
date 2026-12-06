@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:convert';
+
 class BedrockSchemaSnippetService {
   const BedrockSchemaSnippetService();
 

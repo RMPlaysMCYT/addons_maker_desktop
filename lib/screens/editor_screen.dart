@@ -119,7 +119,8 @@ class _EditorScreenState extends State<EditorScreen> {
       body: Column(
         children: [
           SizedBox(
-            height: 48 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
+            height:
+                48 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
             child: Row(
               children: [
                 const SizedBox(width: 12),

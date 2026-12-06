@@ -114,10 +114,7 @@ class TemplateGenerator {
       case AddonTemplate.crafttingTableBlock:
         files[blockPath] = blockWith({
           'minecraft:crafting_table': {
-            'crafting_tags': [
-              'rmstarter',
-              '${id.split(':').first}_crafting',
-            ],
+            'crafting_tags': ['rmstarter', '${id.split(':').first}_crafting'],
           },
         });
 

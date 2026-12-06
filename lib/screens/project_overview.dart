@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -39,15 +38,16 @@ class ProjectOverview extends StatelessWidget {
         const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, constraints) {
-            final columns =
-                constraints.maxWidth >= 900 ? 4 :
-                constraints.maxWidth >= 500 ? 3 : 2;
+            final columns = constraints.maxWidth >= 900
+                ? 4
+                : constraints.maxWidth >= 500
+                ? 3
+                : 2;
 
             return GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate:
-                  SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: columns,
                 mainAxisExtent: 110,
                 crossAxisSpacing: 12,

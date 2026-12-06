@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -8,14 +7,11 @@ class BedrockSchemaLoader {
 
   static final instance = BedrockSchemaLoader._();
 
-  static const basePath =
-      'assets/bedrock_schemas/1_21_80';
+  static const basePath = 'assets/bedrock_schemas/1_21_80';
 
   final Map<String, Map<String, dynamic>> _cache = {};
 
-  Future<Map<String, dynamic>> load(
-    String relativePath,
-  ) async {
+  Future<Map<String, dynamic>> load(String relativePath) async {
     final cached = _cache[relativePath];
     if (cached != null) return cached;
 
@@ -25,15 +21,12 @@ class BedrockSchemaLoader {
     if (normalized.startsWith('/') ||
         parts.contains('..') ||
         parts.contains('')) {
-      throw FormatException(
-        'Invalid schema path: $relativePath',
-      );
+      throw FormatException('Invalid schema path: $relativePath');
     }
 
     final assetKey = '$basePath/$normalized';
 
-    final manifest =
-        await AssetManifest.loadFromAssetBundle(rootBundle);
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
 
     final assets = manifest.listAssets();
 
@@ -41,9 +34,7 @@ class BedrockSchemaLoader {
       final related = assets
           .where(
             (path) =>
-                path.startsWith(
-                  'assets/bedrock_schemas/',
-                ) &&
+                path.startsWith('assets/bedrock_schemas/') &&
                 path.endsWith('.json'),
           )
           .take(15)
@@ -60,9 +51,7 @@ class BedrockSchemaLoader {
     final decoded = jsonDecode(contents);
 
     if (decoded is! Map<String, dynamic>) {
-      throw FormatException(
-        'Expected JSON object: $assetKey',
-      );
+      throw FormatException('Expected JSON object: $assetKey');
     }
 
     _cache[relativePath] = decoded;

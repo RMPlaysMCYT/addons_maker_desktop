@@ -39,7 +39,6 @@ class _ExportScreenState extends State<ExportScreen> {
 
   bool _exporting = false;
 
-
   @override
   void initState() {
     super.initState();
@@ -82,7 +81,9 @@ class _ExportScreenState extends State<ExportScreen> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('Export settings incomplete'),
-          content: const Text('Select at least one pack and enter a filename and destination.'),
+          content: const Text(
+            'Select at least one pack and enter a filename and destination.',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
@@ -334,7 +335,6 @@ class _ExportScreenState extends State<ExportScreen> {
   }
 }
 
-
 // Owns its progress state independently of the export settings screen.
 class _ExportStatusDialog extends StatefulWidget {
   const _ExportStatusDialog({
@@ -430,18 +430,20 @@ class _ExportStatusDialogState extends State<_ExportStatusDialog> {
           _error != null
               ? Icons.error_outline
               : succeeded
-                  ? Icons.check_circle_outline
-                  : Icons.inventory_2_outlined,
+              ? Icons.check_circle_outline
+              : Icons.inventory_2_outlined,
           size: 42,
           color: _error != null
               ? theme.colorScheme.error
               : theme.colorScheme.primary,
         ),
-        title: Text(_error != null
-            ? 'Export failed'
-            : succeeded
-                ? 'Export completed'
-                : 'Exporting add-on'),
+        title: Text(
+          _error != null
+              ? 'Export failed'
+              : succeeded
+              ? 'Export completed'
+              : 'Exporting add-on',
+        ),
         content: SizedBox(
           width: 440,
           child: SingleChildScrollView(
@@ -449,8 +451,10 @@ class _ExportStatusDialogState extends State<_ExportStatusDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(widget.options.projectName,
-                    style: theme.textTheme.titleMedium),
+                Text(
+                  widget.options.projectName,
+                  style: theme.textTheme.titleMedium,
+                ),
                 const SizedBox(height: 16),
                 LinearProgressIndicator(value: _progress),
                 const SizedBox(height: 10),
@@ -462,8 +466,10 @@ class _ExportStatusDialogState extends State<_ExportStatusDialog> {
                 ],
                 if (_error != null) ...[
                   const SizedBox(height: 16),
-                  SelectableText(_error!,
-                      style: TextStyle(color: theme.colorScheme.error)),
+                  SelectableText(
+                    _error!,
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
                 ],
                 if (_folderWarning != null) ...[
                   const SizedBox(height: 12),
