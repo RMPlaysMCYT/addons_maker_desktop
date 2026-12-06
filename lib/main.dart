@@ -1,6 +1,7 @@
 import 'package:addons_maker_desktop/screens/about_screen.dart';
 import 'package:addons_maker_desktop/screens/create_project_screen.dart';
 import 'package:addons_maker_desktop/screens/project_workspace.dart';
+import 'package:addons_maker_desktop/screens/settings_screen.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:addons_maker_desktop/services/recent_projects_service.dart';
@@ -351,7 +352,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 FButton(
                                   prefix: const Icon(Icons.settings),
-                                  onPress: _settingsScreen,
+                                  onPress: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => SettingsScreen(),
+                                    ),
+                                  ),
                                   child: const Text('Settings'),
                                 )
                               ],
