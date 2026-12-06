@@ -167,7 +167,7 @@ class _HomeScreenState extends State<HomeScreen> {
     await _openProject(path);
   }
 
-    Future<void> _aboutScreen() async {
+  Future<void> _aboutScreen() async {
     final path = await showDialog<String>(
       context: context,
       barrierDismissible: false,
@@ -344,13 +344,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     color: Colors.grey,
                                   ),
                                 ),
-                                Expanded(flex: 1, child: Container(),),
-                                FButton(
-                                  prefix: const Icon(Icons.info),
-                                  onPress: _aboutScreen,
-                                  child: const Text('About'),
-                                ),
-                                const SizedBox(width: 8),
+                                Expanded(flex: 1, child: Container()),
                                 FButton(
                                   prefix: const Icon(Icons.settings),
                                   onPress: () => Navigator.push(
@@ -360,7 +354,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                   ),
                                   child: const Text('Settings'),
-                                )
+                                ),
+                                const SizedBox(width: 8),
+                                FButton(
+                                  prefix: const Icon(Icons.info),
+                                  onPress: _aboutScreen,
+                                  child: const Text('About'),
+                                ),
                               ],
                             ),
                           ],
