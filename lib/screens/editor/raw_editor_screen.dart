@@ -290,7 +290,7 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
                   textColor: Color(0xFF28323A),
                   cursorColor: Color(0xFF366B52),
                   selectionColor: Color(0x663B8867),
-                  fontSize: 14,
+                  fontSize: 12,
                 ),
               ),
             ),

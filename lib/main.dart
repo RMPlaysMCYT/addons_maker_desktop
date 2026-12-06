@@ -348,6 +348,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                   prefix: const Icon(Icons.info),
                                   onPress: _aboutScreen,
                                   child: const Text('About'),
+                                ),
+                                FButton(
+                                  prefix: const Icon(Icons.settings),
+                                  onPress: _settingsScreen,
+                                  child: const Text('Settings'),
                                 )
                               ],
                             ),
