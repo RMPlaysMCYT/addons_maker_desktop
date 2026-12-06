@@ -60,14 +60,9 @@ class _AboutScreenState extends State<AboutScreen> {
 
     return Dialog(
       insetPadding: const EdgeInsets.all(24),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: 600,
-          maxHeight: 650,
-        ),
+        constraints: const BoxConstraints(maxWidth: 600, maxHeight: 650),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -87,8 +82,7 @@ class _AboutScreenState extends State<AboutScreen> {
                   ),
                   IconButton(
                     tooltip: 'Close',
-                    onPressed: () =>
-                        Navigator.of(context).pop(),
+                    onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close),
                   ),
                 ],
@@ -108,16 +102,14 @@ class _AboutScreenState extends State<AboutScreen> {
                         width: 96,
                         height: 96,
                         decoration: BoxDecoration(
-                          color: theme.colorScheme
-                              .primaryContainer,
-                          borderRadius:
-                              BorderRadius.circular(20),
+                          color: theme.colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Icon(
-                          Icons.widgets_outlined,
-                          size: 52,
-                          color: theme.colorScheme
-                              .onPrimaryContainer,
+                        child: Image.asset(
+                          'assets/icon.png',
+                          width: 96,
+                          height: 96,
+                          fit: BoxFit.contain,
                         ),
                       ),
 
@@ -170,17 +162,12 @@ class _AboutScreenState extends State<AboutScreen> {
                         runSpacing: 12,
                         children: [
                           OutlinedButton.icon(
-                            icon: const Icon(
-                              Icons.description_outlined,
-                            ),
-                            label: const Text(
-                              'Third-party Licenses',
-                            ),
+                            icon: const Icon(Icons.description_outlined),
+                            label: const Text('Third-party Licenses'),
                             onPressed: () {
                               showLicensePage(
                                 context: context,
-                                applicationName:
-                                    'Addons Maker Ultimate',
+                                applicationName: 'Addons Maker Ultimate',
                                 applicationVersion: version,
                                 applicationLegalese:
                                     'Copyright © 2026 '
@@ -190,9 +177,7 @@ class _AboutScreenState extends State<AboutScreen> {
                           ),
                           OutlinedButton.icon(
                             icon: const Icon(Icons.copy),
-                            label: const Text(
-                              'Copy System Info',
-                            ),
+                            label: const Text('Copy System Info'),
                             onPressed: _copySystemInfo,
                           ),
                         ],
@@ -227,8 +212,7 @@ class _AboutScreenState extends State<AboutScreen> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: () =>
-                      Navigator.of(context).pop(),
+                  onPressed: () => Navigator.of(context).pop(),
                   child: const Text('Close'),
                 ),
               ),

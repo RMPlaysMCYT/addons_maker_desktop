@@ -82,6 +82,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/icon.png
+
     # Basic Block
     - assets/bedrock_templates/basic_block/
     - assets/bedrock_templates/basic_block/BP/blocks/
