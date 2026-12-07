@@ -1,6 +1,6 @@
 
 # Addons Maker Ultimate
-### Hi, There Welcome to the Addons Maker Ultimate Repository 
+### Hi There!, Welcome to the Addons Maker Ultimate Repository 
 ______________
 ###  From Player to Creator
 This software was build for gamers, creators and developers alike
@@ -36,9 +36,13 @@ Current Stuff Added in this build:
 | Adding Entity Templates | **Implemented** |
 | Adding Item Templates | **Implemented** |
 | Adding code editor | **Implemented** |
-| Adding Validator | **Implemented** |
+| Adding Code Validator | **Implemented** |
+| Project Identifier | **Known Issue, Working** |
+| MacOS and Linux Support | **Most Demanded, Working** |
 | Improvng the visual Editor | NOT YET STARTED |
 | Project Hot Reload | NOT YET STARTED |
+| Crafting Editor | NOT YET STARTED |
+| Loot Table Editor | NOT YET STARTED |
 | Implementation of Frameworks(Anvil, Dash, Regolith) | NOT YET STARTED |
 | Adding Content Studio | NOT YET STARTED |
 | Adding Skin Studio | NOT YET STARTED |
