@@ -182,13 +182,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         scrollDirection: Axis.horizontal,
         child: Text(
           '''{
-  "format_version": "1.21.80",
-  "minecraft:item": {
-    "description": {
-      "identifier": "myaddon:custom_item"
-    }
-  }
-}''',
+            "format_version": "1.21.80",
+            "minecraft:item": {
+              "description": {
+                "identifier": "myaddon:custom_item"
+              }
+            }
+          }''',
           textScaler: TextScaler.noScaling,
           style: TextStyle(
             fontFamily: settings.editorFont,
