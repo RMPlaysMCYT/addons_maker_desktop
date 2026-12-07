@@ -38,11 +38,15 @@ Current Stuff Added in this build:
 | Adding code editor | **Implemented** |
 | Adding Validator | **Implemented** |
 | Improvng the visual Editor | NOT YET STARTED |
-| Adding Content Studio | NOT YET STARTED |
+| Project Hot Reload | NOT YET STARTED |
 | Implementation of Frameworks(Anvil, Dash, Regolith) | NOT YET STARTED |
+| Adding Content Studio | NOT YET STARTED |
+| Adding Skin Studio | NOT YET STARTED |
+| Adding Textures Studio | NOT YET STARTED |
 
 ____
-Need Help on Ideas?
+
+### Need Help on Ideas?
 We love community contributors
  - Found a bug? please report [Here](https://github.com/RMPlaysMCYT/addons_maker_desktop/issues)
  - Add Features? [Share your Ideas](https://github.com/RMPlaysMCYT/addons_maker_desktop/pulls)
