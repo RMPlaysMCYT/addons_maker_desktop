@@ -2,6 +2,9 @@
 # Addons Maker Ultimate
 ### Hi, There Welcome to the Addons Maker Ultimate Repository 
 ______________
+###  From Player to Creator
+This software was build for gamers, creators and developers alike
+
 
 [![License](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
 ![Flutter](https://img.shields.io/badge/Flutter-Desktop-02569B?logo=flutter)
@@ -25,8 +28,18 @@ Current Stuff Added in this build:
  - Items
  - Entities
 
-RoadMap
- - 
+### Roadmap
+
+| Features | Status |
+| --- | --- |
+| Adding Block Templates | **Implemented** |
+| Adding Entity Templates | **Implemented** |
+| Adding Item Templates | **Implemented** |
+| Adding code editor | **Implemented** |
+| Adding Validator | **Implemented** |
+| Improvng the visual Editor | NOT YET STARTED |
+| Adding Content Studio | NOT YET STARTED |
+| Implementation of Frameworks | NOT YET STARTED |
 
 ____
 Need Help on Ideas?
