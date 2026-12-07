@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
+import 'package:flutter/foundation.dart' show Listenable;
 import '../services/app_settings.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -11,8 +11,8 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final settings = AppSettings.instance;
   int section = 0;
-  static const sections = ['Appearance', 'Code Editor', 'Framework Paths'];
-  static const icons = [Icons.palette_outlined, Icons.code, Icons.terminal];
+  static const sections = ['Appearance', 'Code Editor','Keyboard Shortcuts', 'External Tools', 'Framework Paths'];
+  static const icons = [Icons.palette_outlined, Icons.code, Icons.keyboard, Icons.open_in_new, Icons.terminal];
 
   Widget choice<T>(
     String label,
@@ -201,6 +201,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     ),
   ];
+
+  List<Widget> shortcuts()=>[
+    heading ('Keyboard Shortcuts'),
+    const Text('Choose a shortcut preset for the editor.'),
+    for (final action in DesktopAction.values)
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(DesktopToolSettings.labels[action]!),
+      )
+  ];
+
   List<Widget> frameworks() => [
     heading('Framework Paths — Coming soon'),
     const Text(
