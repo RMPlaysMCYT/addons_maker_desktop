@@ -39,7 +39,7 @@ Current Stuff Added in this build:
 | Adding Code Validator | **Implemented** |
 | Project Identifier | **Known Issue, Working** |
 | MacOS and Linux Support | **Most Demanded, Working** |
-| Improvng the visual Editor | NOT YET STARTED |
+| Improvng the Visual Editor | NOT YET STARTED |
 | Project Hot Reload | NOT YET STARTED |
 | Crafting Editor | NOT YET STARTED |
 | Loot Table Editor | NOT YET STARTED |
