@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show Listenable;
+import '../services/desktop_tools_settings.dart';
+
 import '../services/app_settings.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -10,8 +12,9 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final settings = AppSettings.instance;
+  final desktop = DesktopToolsSettings.instance;
   int section = 0;
-  static const sections = ['Appearance', 'Code Editor','Keyboard Shortcuts', 'External Tools', 'Framework Paths'];
+  static const sections = ['Appearance', 'Code Editor', 'Keyboard Shortcuts', 'External Tools', 'Framework Paths'];
   static const icons = [Icons.palette_outlined, Icons.code, Icons.keyboard, Icons.open_in_new, Icons.terminal];
 
   Widget choice<T>(
@@ -201,15 +204,69 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     ),
   ];
-
-  List<Widget> shortcuts()=>[
-    heading ('Keyboard Shortcuts'),
-    const Text('Choose a shortcut preset for the editor.'),
+  List<Widget> shortcuts() => [
+    heading('Keyboard Shortcuts'),
+    const Text('Choose a shortcut preset for each workspace command.'),
     for (final action in DesktopAction.values)
       ListTile(
         contentPadding: EdgeInsets.zero,
-        title: Text(DesktopToolSettings.labels[action]!),
-      )
+        title: Text(DesktopToolsSettings.labels[action]!),
+        trailing: DropdownButton<int>(
+          value: desktop.selected(action),
+          onChanged: !desktop.loaded || desktop.busy ? null : (value) {
+            if (value != null) desktop.setBinding(action, value);
+          },
+          items: [
+            for (var i = 0; i < DesktopToolsSettings.options[action]!.length; i++)
+              DropdownMenuItem(value: i, child: Text(DesktopToolsSettings.options[action]![i].label)),
+          ],
+        ),
+      ),
+    const Text('Autocomplete: Ctrl + Space (existing editor shortcut).'),
+    const SizedBox(height: 12),
+    Align(alignment: Alignment.centerLeft, child: OutlinedButton(
+      onPressed: !desktop.loaded || desktop.busy ? null : desktop.resetBindings,
+      child: const Text('Reset keyboard shortcuts'),
+    )),
+    if (desktop.error != null) Text(desktop.error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+  ];
+
+  Future<void> _configureBlockbench() async {
+    var value = desktop.blockbenchPath;
+    final path = await showDialog<String>(context: context, builder: (dialogContext) => AlertDialog(
+      title: const Text('Blockbench path'),
+      content: TextFormField(
+        initialValue: value,
+        autofocus: true,
+        onChanged: (text) => value = text,
+        decoration: const InputDecoration(labelText: 'Absolute executable or macOS .app path', hintText: 'Leave empty for automatic detection'),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.of(dialogContext).pop(value), child: const Text('Save')),
+      ],
+    ));
+    if (path != null && mounted) await desktop.setBlockbenchPath(path);
+  }
+
+  List<Widget> externalTools() => [
+    heading('External Tools'),
+    const Text('Use a separately installed Blockbench for Bedrock geometry and Blockbench project files.'),
+    ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: const Text('Blockbench'),
+      subtitle: Text(desktop.blockbenchPath.isEmpty ? 'Automatic detection' : desktop.blockbenchPath),
+      trailing: OutlinedButton(onPressed: !desktop.loaded || desktop.busy ? null : _configureBlockbench, child: const Text('Configure')),
+    ),
+    SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      title: const Text('Open geometry files in Blockbench by default'),
+      subtitle: const Text('Disable to open geometry as JSON. .bbmodel files always use Blockbench.'),
+      value: desktop.openModelsExternally,
+      onChanged: !desktop.loaded || desktop.busy ? null : desktop.setOpenModelsExternally,
+    ),
+    const Text('Windows: Blockbench.exe. Linux: executable or AppImage. macOS: Blockbench.app. A blank path uses platform defaults.'),
+    if (desktop.error != null) Text(desktop.error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
   ];
 
   List<Widget> frameworks() => [
@@ -243,7 +300,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   ];
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: settings,
+    listenable: Listenable.merge([settings, desktop]),
     builder: (context, _) => Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: LayoutBuilder(
@@ -256,6 +313,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ...appearance()
               else if (section == 1)
                 ...editor()
+              else if (section == 2)
+                ...shortcuts()
+              else if (section == 3)
+                ...externalTools()
               else
                 ...frameworks(),
               const SizedBox(height: 24),
@@ -264,6 +325,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   settings.saveError!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
+              if (section == 0 || section == 1)
               Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton(
@@ -281,7 +343,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: choice(
                     'Section',
                     section,
-                    [0, 1, 2],
+                    List<int>.generate(sections.length, (i) => i),
                     (v) => sections[v],
                     (v) => setState(() => section = v),
                   ),
