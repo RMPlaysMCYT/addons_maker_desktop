@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:addons_maker_desktop/models/addon_tempate.dart';
 import 'package:addons_maker_desktop/screens/editor/template_picker_screen.dart';
 import 'package:addons_maker_desktop/screens/export_screen.dart';
-import 'package:flutter/foundation.dart';
+import 'package:addons_maker_desktop/services/blockbench_launcher.dart';
+import 'package:addons_maker_desktop/services/desktop_tools_settings.dart';
 import 'package:forui/forui.dart';
+import 'package:flutter/widgets.dart' show CallbackShortcuts, Focus, ListenableBuilder;
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -21,11 +23,78 @@ class ProjectWorkspaceScreen extends StatefulWidget {
 }
 
 class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
+  final desktop = DesktopToolsSettings.instance;
+  final Set<String> _launchingModels = {};
   final List<String> _openTabs = [];
   String? _activeFile;
   AddonCategory? _selectedCategory;
 
-  void _openFileTab(String file) {
+  Future<void> _openExternalModel(String file) async {
+    if (_launchingModels.contains(file)) return;
+    if (_openTabs.contains(file)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Save and close the JSON tab before opening this model in Blockbench.'),
+      ));
+      return;
+    }
+    _launchingModels.add(file);
+    try {
+      await BlockbenchLauncher.open(file);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Blockbench: $error')));
+    } finally { _launchingModels.remove(file); }
+  }
+
+  Future<void> _openSelectedFile(String file) async {
+    await desktop.ready;
+    if (!mounted) return;
+    if (BlockbenchLauncher.isModel(file) &&
+        (!BlockbenchLauncher.isGeometry(file) || desktop.openModelsExternally)) {
+      await _openExternalModel(file);
+    } else {
+      await _openFileTab(file);
+    }
+  }
+
+  void _cycleTab(int direction) {
+    if (_openTabs.isEmpty) return;
+    final current = _openTabs.indexOf(_activeFile ?? '');
+    final next = current < 0
+        ? (direction > 0 ? 0 : _openTabs.length - 1)
+        : (current + direction) % _openTabs.length;
+    _selectTab(_openTabs[next]);
+  }
+
+  void _exportProject() {
+    final root = p.normalize(p.absolute(widget.projectPath));
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExportScreen(
+      projectName: p.basename(root), projectPath: root,
+    )));
+  }
+
+  bool _navigationPending = false;
+
+  Future<bool> _confirmLeaveActive() async {
+    if (_activeFile == null) return true;
+    if (_navigationPending) return false;
+    _navigationPending = true;
+    try {
+      final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+        title: const Text('Leave current editor?'),
+        content: const Text('The current editor may have unsaved changes. Cancel and save first if needed.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Continue')),
+        ],
+      ));
+      return mounted && confirmed == true;
+    } finally { _navigationPending = false; }
+  }
+
+  Future<void> _openFileTab(String file) async {
+    if (_activeFile != file && !await _confirmLeaveActive()) return;
+    if (!mounted) return;
     setState(() {
       _selectedCategory = null;
       if (!_openTabs.contains(file)) {
@@ -35,7 +104,9 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
     });
   }
 
-  void _selectTab(String file) {
+  Future<void> _selectTab(String file) async {
+    if (!_openTabs.contains(file) || _activeFile == file) return;
+    if (!await _confirmLeaveActive() || !mounted) return;
     if (!_openTabs.contains(file)) return;
     setState(() {
       _selectedCategory = null;
@@ -43,7 +114,9 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
     });
   }
 
-  void _closeTab(String file) {
+  Future<void> _closeTab(String file) async {
+    if (_activeFile == file && !await _confirmLeaveActive()) return;
+    if (!mounted) return;
     final closedIndex = _openTabs.indexOf(file);
     if (closedIndex == -1) return;
 
@@ -62,14 +135,15 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
     });
   }
 
-  void _showOverview() {
+  Future<void> _showOverview() async {
+    if (!await _confirmLeaveActive() || !mounted) return;
     setState(() {
       _activeFile = null;
       _selectedCategory = null;
     });
   }
 
-  void _openCategory(String name) {
+  Future<void> _openCategory(String name) async {
     final category = switch (name) {
       'Blocks' => AddonCategory.blocks,
       'Items' => AddonCategory.items,
@@ -84,6 +158,7 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
       return;
     }
 
+    if (!await _confirmLeaveActive() || !mounted) return;
     setState(() {
       _selectedCategory = category;
       _activeFile = null;
@@ -94,6 +169,29 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
   Widget build(BuildContext context) {
     final root = p.normalize(p.absolute(widget.projectPath));
 
+    return ListenableBuilder(
+      listenable: desktop,
+      builder: (context, _) => CallbackShortcuts(
+        bindings: {
+          desktop.binding(DesktopAction.closeTab).activator: () {
+            final file = _activeFile;
+            if (file != null) _closeTab(file);
+          },
+          desktop.binding(DesktopAction.nextTab).activator: () => _cycleTab(1),
+          desktop.binding(DesktopAction.previousTab).activator: () => _cycleTab(-1),
+          desktop.binding(DesktopAction.overview).activator: _showOverview,
+          desktop.binding(DesktopAction.export).activator: _exportProject,
+        },
+        child: Focus(
+          autofocus: true,
+          skipTraversal: true,
+          child: _buildWorkspace(root),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWorkspace(String root) {
     return Scaffold(
       appBar: AppBar(
         title: Text(p.basename(root)),
@@ -101,25 +199,12 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
           IconButton(
             tooltip: 'Project overview',
             icon: const Icon(Icons.home_outlined),
-            onPressed: () {
-              setState(() {
-                _activeFile = null;
-              });
-            },
+            onPressed: _showOverview,
           ),
           IconButton(
             tooltip: 'Export Project',
             icon: const Icon(Icons.file_upload_outlined),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => ExportScreen(
-                    projectName: p.basename(root),
-                    projectPath: root,
-                  ),
-                ),
-              );
-            },
+            onPressed: _exportProject,
           ),
         ],
       ),
@@ -161,7 +246,9 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
                         path: root,
                         depth: 0,
                         selectedFile: _activeFile,
-                        onFileSelected: _openFileTab,
+                        onFileSelected: _openSelectedFile,
+                        onOpenModel: _openExternalModel,
+                        onOpenRaw: _openFileTab,
                       ),
                     ],
                   ),
@@ -248,7 +335,7 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
                           key: ValueKey(_selectedCategory),
                           projectPath: root,
                           category: _selectedCategory!,
-                          onGenerated: _openFileTab,
+                          onGenerated: _openSelectedFile,
                         )
                       : ProjectOverview(
                           projectPath: root,
@@ -270,12 +357,16 @@ class ProjectTreeNode extends StatelessWidget {
     required this.path,
     required this.depth,
     required this.onFileSelected,
+    required this.onOpenModel,
+    required this.onOpenRaw,
     this.selectedFile,
   });
   final String path;
   final int depth;
   final String? selectedFile;
   final ValueChanged<String> onFileSelected;
+  final ValueChanged<String> onOpenModel;
+  final ValueChanged<String> onOpenRaw;
 
   static const editableExtenstions = {
     '.json',
@@ -298,7 +389,7 @@ class ProjectTreeNode extends StatelessWidget {
         if (snapshot.hasError) {
           return const Padding(
             padding: EdgeInsets.all(8),
-            child: Text('Cannot red directory'),
+            child: Text('Cannot read directory'),
           );
         }
 
@@ -328,6 +419,8 @@ class ProjectTreeNode extends StatelessWidget {
                   depth: depth + 1,
                   selectedFile: selectedFile,
                   onFileSelected: onFileSelected,
+                  onOpenModel: onOpenModel,
+                  onOpenRaw: onOpenRaw,
                 )
               else if (entry is File)
                 ListTile(
@@ -339,7 +432,20 @@ class ProjectTreeNode extends StatelessWidget {
                     left: 24.0 + depth * 10,
                     right: 8,
                   ),
-                  leading: const Icon(Icons.description_outlined, size: 16),
+                  leading: Icon(BlockbenchLauncher.isModel(entry.path)
+                      ? Icons.view_in_ar_outlined : Icons.description_outlined, size: 16),
+                  trailing: BlockbenchLauncher.isGeometry(entry.path)
+                      ? PopupMenuButton<String>(
+                          tooltip: 'Open model with',
+                          onSelected: (choice) {
+                            if (choice == 'model') { onOpenModel(entry.path); }
+                            else { onOpenRaw(entry.path); }
+                          },
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(value: 'model', child: Text('Open in Blockbench')),
+                            PopupMenuItem(value: 'raw', child: Text('Open as JSON')),
+                          ],
+                        ) : null,
                   title: Text(
                     p.basename(entry.path),
                     style: const TextStyle(fontSize: 12),
@@ -347,7 +453,7 @@ class ProjectTreeNode extends StatelessWidget {
                   ),
                   selected: selectedFile == entry.path,
                   onTap: () {
-                    if (editableExtenstions.contains(
+                    if (BlockbenchLauncher.isModel(entry.path) || editableExtenstions.contains(
                       p.extension(entry.path).toLowerCase(),
                     )) {
                       onFileSelected(entry.path);
