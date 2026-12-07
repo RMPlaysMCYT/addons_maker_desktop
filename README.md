@@ -39,7 +39,7 @@ Current Stuff Added in this build:
 | Adding Validator | **Implemented** |
 | Improvng the visual Editor | NOT YET STARTED |
 | Adding Content Studio | NOT YET STARTED |
-| Implementation of Frameworks | NOT YET STARTED |
+| Implementation of Frameworks(Anvil, Dash, Regolith) | NOT YET STARTED |
 
 ____
 Need Help on Ideas?
