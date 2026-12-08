@@ -47,7 +47,7 @@ Current Stuff Added in this build:
 | Adding Content Studio | NOT YET STARTED |
 | Adding Skin Studio | NOT YET STARTED |
 | Adding Textures Studio | NOT YET STARTED |
-| Plugins and Templates Integrated 
+| Plugins and Templates Integrated from community | NOT YET STARTED |
 
 ____
 
