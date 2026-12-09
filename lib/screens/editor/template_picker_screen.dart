@@ -27,8 +27,11 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
   final _formKey = GlobalKey<FormState>();
   final _identifier = TextEditingController();
   static final _namespacePattern = RegExp(r'^[a-z][a-z0-9_]*$');
-  static final _identifierPattern = RegExp(r'^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$');
-  bool _loadingNamespace = true; 
+  static final _identifierPattern = RegExp(
+    r'^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$',
+  );
+  bool _loadingNamespace = true;
+  String? _projectNamespace;
   final _displayName = TextEditingController();
   AddonTemplate? _selected;
   bool _working = false;
@@ -52,15 +55,30 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
         await _readNamespace(p.join(root, '.addons-maker', 'project.json')) ??
         await _readNamespace(p.join(root, 'config.json'));
     if (!mounted) return;
-    if (namespace != null) {
-      final name = switch (widget.category) {
-        AddonCategory.blocks => 'custom_block',
-        AddonCategory.items => 'custom_item',
-        AddonCategory.entities => 'custom_entities',
-      };
-      _identifier.text = '$namespace:$name';
-    }
+    _projectNamespace = namespace;
+    _syncIdentifier(_displayName.text);
     setState(() => _loadingNamespace = false);
+  }
+
+  void _syncIdentifier(String displayName) {
+    final namespace = _projectNamespace;
+    if (namespace == null) return;
+
+    var name = displayName
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+
+    if (name.isEmpty) {
+      _identifier.clear();
+      return;
+    }
+
+    if (RegExp(r'^[0-9]').hasMatch(name)) {
+      name = 'content_$name';
+    }
+
+    _identifier.text = '$namespace:$name';
   }
 
   Future<String?> _readNamespace(String path) async {
@@ -159,6 +177,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
           TextFormField(
             controller: _identifier,
             enabled: !_loadingNamespace && !_working,
+            readOnly: _projectNamespace != null,
             decoration: const InputDecoration(
               labelText: 'Content identifier',
               hintText: 'namespace:content_name',
@@ -166,6 +185,9 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
             ),
             validator: (value) {
               final id = (value ?? '').trim();
+              if (_projectNamespace != null && id.isEmpty) {
+                return 'Enter a display name with an English letter or digit.';
+              }
               return _identifierPattern.hasMatch(id) &&
                       !id.startsWith('minecraft:')
                   ? null
@@ -175,6 +197,8 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _displayName,
+            enabled: !_working,
+            onChanged: _syncIdentifier,
             decoration: const InputDecoration(
               labelText: 'Display name',
               border: OutlineInputBorder(),
@@ -190,9 +214,9 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
             ),
           const SizedBox(height: 16),
           FilledButton.icon(
-            onPressed: _loadingNamespace || _working || _selected == null 
-              ? null 
-              : _create,
+            onPressed: _loadingNamespace || _working || _selected == null
+                ? null
+                : _create,
             icon: const Icon(Icons.add),
             label: Text(_working ? 'Creating...' : 'Create template'),
           ),
