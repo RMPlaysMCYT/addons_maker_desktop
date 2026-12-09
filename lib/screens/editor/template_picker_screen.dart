@@ -1,4 +1,9 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 import '../../models/addon_tempate.dart';
 import '../../services/template_generator.dart';
@@ -20,8 +25,8 @@ class TemplatePickerScreen extends StatefulWidget {
 
 class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _identifier = TextEditingController(text: 'myaddon:custom_item');
-  final _displayName = TextEditingController(text: 'My Custom Content');
+  final _identifier = TextEditingController();
+  final _displayName = TextEditingController();
   AddonTemplate? _selected;
   bool _working = false;
   String? _error;
@@ -31,6 +36,45 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
     _identifier.dispose();
     _displayName.dispose();
     super.dispose();
+  }
+
+  void initState() {
+    super.initState();
+    unawaited(_loadProjectNamespace());
+  }
+
+  Future<void> _loadProjectNamespace() async {
+    final root = widget.projectPath;
+    final namespace =
+        await _readNamespace(p.join(root, '.addons-maker', 'project.json')) ??
+        await _readNamespace(p.join(root, 'config.json'));
+    if (!mounted) return;
+    if (namespace != null) {
+      final name = switch (widget.category) {
+        AddonCategory.blocks => 'custom_block',
+        AddonCategory.items => 'custom_item',
+        AddonCategory.entities => 'custom_entities',
+      };
+      _identifier.text = '$namespace:$name';
+    }
+    setState(() => _loadingNamespace = false);
+  }
+
+  Future<String?> _readNamespace(String path) async {
+    try {
+      final metadata = jsonDecode(await File(path).readAsString());
+      if (metadata is! Map) return null;
+      final value = metadata['namespace'];
+      if (value is! String) return null;
+      final namespace = value.trim();
+      if (namespace == 'minecraft' || !_namespacePattern.hasMatch(namespace)) {
+        return null;
+      }
+    } on FileSystemException {
+      return null;
+    } on FormatException {
+      return null;
+    }
   }
 
   Future<void> _create() async {
