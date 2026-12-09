@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Kept separate from AppSettings so the existing appearance settings need no edits.
 enum DesktopAction { save, closeTab, nextTab, previousTab, overview, export }
 
 class DesktopBinding {
