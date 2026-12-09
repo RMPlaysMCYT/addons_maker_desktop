@@ -814,9 +814,16 @@ class TemplateInstaller {
     Map<String, String> replacements, {
     String? formatVersion,
   }) async {
-    var contents = await rootBundle.loadString(path);
-    for (final replacement in replacements.entries) {
-      contents = contents.replaceAll(replacement.key, replacement.value);
+    final source = await rootBundle.loadString(path);
+    var contents = source;
+    if (replacements.isNotEmpty) {
+      final keys = replacements.keys.toList()
+        ..sort((a, b) => b.length.compareTo(a.length));
+      final pattern = RegExp(keys.map(RegExp.escape).join('|'));
+      contents = source.replaceAllMapped(
+        pattern,
+        (match) => replacements[match.group(0)!]!,
+      );
     }
     final data = jsonDecode(contents);
     if (data is! Map<String, dynamic>)

@@ -26,6 +26,9 @@ class TemplatePickerScreen extends StatefulWidget {
 class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
   final _formKey = GlobalKey<FormState>();
   final _identifier = TextEditingController();
+  static final _namespacePattern = RegExp(r'^[a-z][a-z0-9_]*$');
+  static final _identifierPattern = RegExp(r'^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$');
+  bool _loadingNamespace = true; 
   final _displayName = TextEditingController();
   AddonTemplate? _selected;
   bool _working = false;
@@ -154,15 +157,19 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _identifier,
+            enabled: !_loadingNamespace && _working,
             decoration: const InputDecoration(
               labelText: 'Content identifier',
+              hintText: 'namespace.content_name',
               border: OutlineInputBorder(),
             ),
-            validator: (value) =>
-                RegExp(r'^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$')
-                    .hasMatch((value ?? '').trim())
-                ? null
-                : 'Example: myaddon:custom_block',
+            validator: (value) {
+              final id = (value ?? '').trim();
+              return _identifierPattern.hasMatch(id) &&
+                      !id.startsWith('minecraft:')
+                  ? null
+                  : 'Enter a custom identifier such as rm_vehicles:mini_truck.';
+            },
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -182,7 +189,9 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
             ),
           const SizedBox(height: 16),
           FilledButton.icon(
-            onPressed: _working || _selected == null ? null : _create,
+            onPressed: _loadingNamespace || _working || _selected == null 
+              ? null 
+              : _create,
             icon: const Icon(Icons.add),
             label: Text(_working ? 'Creating...' : 'Create template'),
           ),

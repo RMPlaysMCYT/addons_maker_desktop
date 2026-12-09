@@ -332,7 +332,7 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
                         )
                       : _selectedCategory != null
                       ? TemplatePickerScreen(
-                          key: ValueKey(_selectedCategory),
+                          key: ValueKey((root, _selectedCategory)),
                           projectPath: root,
                           category: _selectedCategory!,
                           onGenerated: _openSelectedFile,
