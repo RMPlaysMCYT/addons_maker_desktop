@@ -101,6 +101,7 @@ class FrameworkConfig {
     'schemaVersion': 1,
     'projectType': 'minecraftBedrock',
     'framework': request.framework.id,
+    'namespace': request.namespace.trim(),
     'buildAdapter': switch (request.framework) {
       ProjectFramework.standard => 'builtin',
       ProjectFramework.bridge => 'dash',
