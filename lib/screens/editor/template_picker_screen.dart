@@ -73,6 +73,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
       if (namespace == 'minecraft' || !_namespacePattern.hasMatch(namespace)) {
         return null;
       }
+      return namespace;
     } on FileSystemException {
       return null;
     } on FormatException {
@@ -96,7 +97,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
         ),
       );
       if (!mounted) return;
-      widget.onGenerated(result.paths.first);
+      // widget.onGenerated(result.paths.first);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -157,10 +158,10 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _identifier,
-            enabled: !_loadingNamespace && _working,
+            enabled: !_loadingNamespace && !_working,
             decoration: const InputDecoration(
               labelText: 'Content identifier',
-              hintText: 'namespace.content_name',
+              hintText: 'namespace:content_name',
               border: OutlineInputBorder(),
             ),
             validator: (value) {

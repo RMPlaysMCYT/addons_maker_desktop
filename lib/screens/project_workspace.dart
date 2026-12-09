@@ -6,7 +6,8 @@ import 'package:addons_maker_desktop/screens/export_screen.dart';
 import 'package:addons_maker_desktop/services/blockbench_launcher.dart';
 import 'package:addons_maker_desktop/services/desktop_tools_settings.dart';
 import 'package:forui/forui.dart';
-import 'package:flutter/widgets.dart' show CallbackShortcuts, Focus, ListenableBuilder;
+import 'package:flutter/widgets.dart'
+    show CallbackShortcuts, Focus, ListenableBuilder;
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -32,9 +33,13 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
   Future<void> _openExternalModel(String file) async {
     if (_launchingModels.contains(file)) return;
     if (_openTabs.contains(file)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Save and close the JSON tab before opening this model in Blockbench.'),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Save and close the JSON tab before opening this model in Blockbench.',
+          ),
+        ),
+      );
       return;
     }
     _launchingModels.add(file);
@@ -42,15 +47,72 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
       await BlockbenchLauncher.open(file);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Blockbench: $error')));
-    } finally { _launchingModels.remove(file); }
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Blockbench: $error')));
+    } finally {
+      _launchingModels.remove(file);
+    }
+  }
+
+  Future<void> _createProjectFile(String root) async {
+    var input = '';
+    final relativePath = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('New project file'),
+        content: TextField(
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Path relative to the project',
+            hintText: 'BP/items/example.json',
+          ),
+          onChanged: (value) => input = value,
+          onSubmitted: (value) => Navigator.of(dialogContext).pop(value.trim()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(input.trim()),
+            child: const Text('Create'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || relativePath == null || relativePath.isEmpty) return;
+
+    try {
+      final path = p.normalize(p.join(root, relativePath));
+      if (p.isAbsolute(relativePath) || !p.isWithin(root, path)) {
+        throw const FormatException('Enter a path inside the project folder.');
+      }
+
+      final projectDirectory = await Directory(root).resolveSymbolicLinks();
+      final parent = await Directory(p.dirname(path)).resolveSymbolicLinks();
+      if (!p.equals(projectDirectory, parent) &&
+          !p.isWithin(projectDirectory, parent)) {
+        throw const FormatException('Choose a folder inside the project.');
+      }
+
+      await File(path).create(exclusive: true);
+      if (mounted) await _openFileTab(path);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not create file: $error')));
+    }
   }
 
   Future<void> _openSelectedFile(String file) async {
     await desktop.ready;
     if (!mounted) return;
     if (BlockbenchLauncher.isModel(file) &&
-        (!BlockbenchLauncher.isGeometry(file) || desktop.openModelsExternally)) {
+        (!BlockbenchLauncher.isGeometry(file) ||
+            desktop.openModelsExternally)) {
       await _openExternalModel(file);
     } else {
       await _openFileTab(file);
@@ -68,9 +130,12 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
 
   void _exportProject() {
     final root = p.normalize(p.absolute(widget.projectPath));
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExportScreen(
-      projectName: p.basename(root), projectPath: root,
-    )));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            ExportScreen(projectName: p.basename(root), projectPath: root),
+      ),
+    );
   }
 
   bool _navigationPending = false;
@@ -80,16 +145,29 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
     if (_navigationPending) return false;
     _navigationPending = true;
     try {
-      final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
-        title: const Text('Leave current editor?'),
-        content: const Text('The current editor may have unsaved changes. Cancel and save first if needed.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Continue')),
-        ],
-      ));
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Leave current editor?'),
+          content: const Text(
+            'The current editor may have unsaved changes. Cancel and save first if needed.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Continue'),
+            ),
+          ],
+        ),
+      );
       return mounted && confirmed == true;
-    } finally { _navigationPending = false; }
+    } finally {
+      _navigationPending = false;
+    }
   }
 
   Future<void> _openFileTab(String file) async {
@@ -178,7 +256,8 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
             if (file != null) _closeTab(file);
           },
           desktop.binding(DesktopAction.nextTab).activator: () => _cycleTab(1),
-          desktop.binding(DesktopAction.previousTab).activator: () => _cycleTab(-1),
+          desktop.binding(DesktopAction.previousTab).activator: () =>
+              _cycleTab(-1),
           desktop.binding(DesktopAction.overview).activator: _showOverview,
           desktop.binding(DesktopAction.export).activator: _exportProject,
         },
@@ -227,7 +306,10 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
                   children: [
                     Padding(
                       padding: EdgeInsets.all(12),
-                      child: FButton(child: Icon(Icons.add), onPress: () {}),
+                      child: FButton(
+                        child: Icon(Icons.add),
+                        onPress: () => _createProjectFile(root),
+                      ),
                     ),
                     Padding(
                       padding: EdgeInsets.all(12),
@@ -432,20 +514,34 @@ class ProjectTreeNode extends StatelessWidget {
                     left: 24.0 + depth * 10,
                     right: 8,
                   ),
-                  leading: Icon(BlockbenchLauncher.isModel(entry.path)
-                      ? Icons.view_in_ar_outlined : Icons.description_outlined, size: 16),
+                  leading: Icon(
+                    BlockbenchLauncher.isModel(entry.path)
+                        ? Icons.view_in_ar_outlined
+                        : Icons.description_outlined,
+                    size: 16,
+                  ),
                   trailing: BlockbenchLauncher.isGeometry(entry.path)
                       ? PopupMenuButton<String>(
                           tooltip: 'Open model with',
                           onSelected: (choice) {
-                            if (choice == 'model') { onOpenModel(entry.path); }
-                            else { onOpenRaw(entry.path); }
+                            if (choice == 'model') {
+                              onOpenModel(entry.path);
+                            } else {
+                              onOpenRaw(entry.path);
+                            }
                           },
                           itemBuilder: (_) => const [
-                            PopupMenuItem(value: 'model', child: Text('Open in Blockbench')),
-                            PopupMenuItem(value: 'raw', child: Text('Open as JSON')),
+                            PopupMenuItem(
+                              value: 'model',
+                              child: Text('Open in Blockbench'),
+                            ),
+                            PopupMenuItem(
+                              value: 'raw',
+                              child: Text('Open as JSON'),
+                            ),
                           ],
-                        ) : null,
+                        )
+                      : null,
                   title: Text(
                     p.basename(entry.path),
                     style: const TextStyle(fontSize: 12),
@@ -453,9 +549,10 @@ class ProjectTreeNode extends StatelessWidget {
                   ),
                   selected: selectedFile == entry.path,
                   onTap: () {
-                    if (BlockbenchLauncher.isModel(entry.path) || editableExtenstions.contains(
-                      p.extension(entry.path).toLowerCase(),
-                    )) {
+                    if (BlockbenchLauncher.isModel(entry.path) ||
+                        editableExtenstions.contains(
+                          p.extension(entry.path).toLowerCase(),
+                        )) {
                       onFileSelected(entry.path);
                     }
                   },
