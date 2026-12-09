@@ -15,20 +15,14 @@ class FrameworkDetector {
 
     final configuration = File(p.join(root, 'config.json'));
     if (await configuration.exists()) {
-      try {
-        final json = jsonDecode(await configuration.readAsString());
-        if (json is Map<String, dynamic>) {
-          final regolith = json['regolith'] is Map;
-          final dash = json['bridge'] is Map || json['compiler'] is Map;
-          // A mixed configuration needs an explicit user selection.
-          if (regolith && dash) return null;
-          if (regolith) return ProjectFramework.regolith;
-          if (dash) return ProjectFramework.bridge;
-        }
-      } on FormatException {
-        return null;
-      } on FileSystemException {
-        return null;
+      final json = jsonDecode(await configuration.readAsString());
+      if (json is Map<String, dynamic>) {
+        final regolith = json['regolith'] is Map;
+        final dash = json['bridge'] is Map || json['compiler'] is Map;
+        // A mixed configuration needs an explicit user selection.
+        if (regolith && dash) return null;
+        if (regolith) return ProjectFramework.regolith;
+        if (dash) return ProjectFramework.bridge;
       }
     }
 
