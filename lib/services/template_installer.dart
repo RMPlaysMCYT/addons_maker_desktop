@@ -687,8 +687,9 @@ class TemplateInstaller {
       );
     }
     final modules = rawModules.map((module) {
-      if (module is! Map)
+      if (module is! Map) {
         throw const FormatException('Invalid manifest module');
+      }
       return Map<String, dynamic>.from(module);
     }).toList();
     final scriptModules = modules.where((m) => m['type'] == 'script').toList();
@@ -722,8 +723,9 @@ class TemplateInstaller {
       throw FormatException('BP dependencies must be a list: $manifestPath');
     }
     final dependencies = (rawDependencies as List? ?? []).map((value) {
-      if (value is! Map)
+      if (value is! Map) {
         throw const FormatException('Invalid manifest dependency');
+      }
       return Map<String, dynamic>.from(value);
     }).toList();
     final serverDependencies = dependencies
@@ -826,8 +828,9 @@ class TemplateInstaller {
       );
     }
     final data = jsonDecode(contents);
-    if (data is! Map<String, dynamic>)
+    if (data is! Map<String, dynamic>) {
       throw FormatException('Bad template JSON: $path');
+    }
     if (formatVersion != null) data['format_version'] = formatVersion;
     return _asJsonBytes(data);
   }
@@ -940,8 +943,9 @@ class TemplateInstaller {
     final value = await file.exists()
         ? jsonDecode(await file.readAsString())
         : <dynamic>[];
-    if (value is! List)
+    if (value is! List) {
       throw FormatException('Expected languages JSON list: $filename');
+    }
     final languages = List<String>.from(value);
     if (!languages.contains('en_US')) languages.add('en_US');
     writes[filename] = _asJsonBytes(languages);

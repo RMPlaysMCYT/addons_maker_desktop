@@ -22,15 +22,11 @@ class _AboutScreenState extends State<AboutScreen> {
   }
 
   Future<void> _loadAppInfo() async {
-    try {
-      final packageInfo = await PackageInfo.fromPlatform();
-      setState(() {
-        version = packageInfo.version;
-        buildNumber = packageInfo.buildNumber;
-      });
-    } on PlatformException catch (e) {
-      print('Failed to get app info: $e');
-    }
+    final packageInfo = await PackageInfo.fromPlatform();
+    setState(() {
+      version = packageInfo.version;
+      buildNumber = packageInfo.buildNumber;
+    });
   }
 
   Future<void> _copySystemInfo() async {

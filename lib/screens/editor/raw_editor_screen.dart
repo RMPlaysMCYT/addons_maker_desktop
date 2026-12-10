@@ -119,14 +119,14 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
     final color = issue != null
         ? (dark ? const Color(0xFFFF7777) : const Color(0xFFB91C1C))
         : _validationPending
-            ? Theme.of(context).colorScheme.onSurfaceVariant
-            : (dark ? const Color(0xFF81C784) : const Color(0xFF237A3B));
+        ? Theme.of(context).colorScheme.onSurfaceVariant
+        : (dark ? const Color(0xFF81C784) : const Color(0xFF237A3B));
     final message = _validationPending
         ? 'Checking JSON syntax...'
         : issue == null
-            ? 'JSON syntax valid · 0 errors'
-            : '1 syntax error · Line ${issue.line + 1}, '
-                'Column ${issue.column + 1}: ${issue.message}';
+        ? 'JSON syntax valid · 0 errors'
+        : '1 syntax error · Line ${issue.line + 1}, '
+              'Column ${issue.column + 1}: ${issue.message}';
     return Tooltip(
       message: message,
       child: Container(
@@ -135,15 +135,22 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
         child: Row(
           children: [
             Icon(
-              issue != null ? Icons.error_outline : _validationPending
-                  ? Icons.schedule : Icons.check_circle_outline,
+              issue != null
+                  ? Icons.error_outline
+                  : _validationPending
+                  ? Icons.schedule
+                  : Icons.check_circle_outline,
               color: color,
               size: 16,
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(message, style: TextStyle(color: color, fontSize: 12),
-                  maxLines: 2, overflow: TextOverflow.ellipsis),
+              child: Text(
+                message,
+                style: TextStyle(color: color, fontSize: 12),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -187,7 +194,8 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
         );
       }).toList();
 
-      if (!mounted || request != _schemaRequest ||
+      if (!mounted ||
+          request != _schemaRequest ||
           widget.filePath != requestedFile ||
           !identical(widget.controller, requestedController)) {
         return;
@@ -199,7 +207,8 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
         _schemaStatus = 'Bedrock 1.21.80 · ${prompts.length} suggestions';
       });
     } catch (error) {
-      if (!mounted || request != _schemaRequest ||
+      if (!mounted ||
+          request != _schemaRequest ||
           widget.filePath != requestedFile ||
           !identical(widget.controller, requestedController)) {
         return;
@@ -432,7 +441,6 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
   }
 }
 
-
 /// The parser reports the first strict JSON syntax error, using UTF-16 offsets.
 /// Positions are zero-based internally; the UI displays one-based positions.
 class _JsonSyntaxIssue {
@@ -457,7 +465,9 @@ class _JsonSyntaxIssue {
       jsonDecode(source);
       return null;
     } on FormatException catch (error) {
-      final offset = (error.offset ?? source.length).clamp(0, source.length).toInt();
+      final offset = (error.offset ?? source.length)
+          .clamp(0, source.length)
+          .toInt();
       final before = source.substring(0, offset);
       final line = '\n'.allMatches(before).length;
       final column = offset - before.lastIndexOf('\n') - 1;
@@ -471,9 +481,11 @@ class _JsonSyntaxIssue {
         markLine--;
       }
       final markText = lines[markLine];
-      final markColumn = markText.isEmpty ? 0 :
-          (markLine == line ? column : markText.length - 1)
-              .clamp(0, markText.length - 1).toInt();
+      final markColumn = markText.isEmpty
+          ? 0
+          : (markLine == line ? column : markText.length - 1)
+                .clamp(0, markText.length - 1)
+                .toInt();
       return _JsonSyntaxIssue(
         line: line,
         column: column,
@@ -500,7 +512,10 @@ class _DiagnosticEditorController extends CodeLineEditingControllerDelegate {
     required TextStyle style,
   }) {
     final original = super.buildTextSpan(
-      context: context, index: index, textSpan: textSpan, style: style,
+      context: context,
+      index: index,
+      textSpan: textSpan,
+      style: style,
     );
     final diagnostic = issue;
     if (diagnostic == null ||
@@ -518,7 +533,8 @@ class _DiagnosticEditorController extends CodeLineEditingControllerDelegate {
     // The current editor renders plain text. If a syntax theme supplies a
     // nested span tree later, preserve it and underline the affected line.
     final text = original.text;
-    if (text == null || text.isEmpty ||
+    if (text == null ||
+        text.isEmpty ||
         (original.children?.isNotEmpty ?? false)) {
       return TextSpan(style: errorStyle, children: [original]);
     }
@@ -527,8 +543,11 @@ class _DiagnosticEditorController extends CodeLineEditingControllerDelegate {
     final unit = text.codeUnitAt(start);
     if (unit >= 0xDC00 && unit <= 0xDFFF && start > 0) start--;
     final first = text.codeUnitAt(start);
-    var end = start + ((first >= 0xD800 && first <= 0xDBFF &&
-        start + 1 < text.length) ? 2 : 1);
+    var end =
+        start +
+        ((first >= 0xD800 && first <= 0xDBFF && start + 1 < text.length)
+            ? 2
+            : 1);
     // If the parser stopped at a quoted key, underline the whole key.
     if (text[start] == '"') {
       final match = RegExp(r'"(?:[^"\\]|\\.)*"').matchAsPrefix(text, start);

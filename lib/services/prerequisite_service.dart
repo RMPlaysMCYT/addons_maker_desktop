@@ -20,8 +20,9 @@ class PrerequisiteService {
       if (result.exitCode != 0) return null;
       for (final line in result.stdout.toString().split(RegExp(r'\r?\n'))) {
         final candidate = line.trim();
-        if (candidate.isNotEmpty && await File(candidate).exists())
+        if (candidate.isNotEmpty && await File(candidate).exists()) {
           return candidate;
+        }
       }
     } on ProcessException {
       return null;

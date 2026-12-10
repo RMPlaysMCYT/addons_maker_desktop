@@ -257,12 +257,14 @@ class TemplateGenerator {
         final decoded = jsonDecode(await config.readAsString());
         if (decoded is Map && decoded['regolith'] is Map) return 'regolith';
         if (decoded is Map &&
-            (decoded['bridge'] is Map || decoded['compiler'] is Map))
+            (decoded['bridge'] is Map || decoded['compiler'] is Map)) {
           return 'bridge';
+        }
       } catch (_) {}
     }
-    if (await File(p.join(root, 'BP', 'manifest.json')).exists())
+    if (await File(p.join(root, 'BP', 'manifest.json')).exists()) {
       return 'standard';
+    }
     return 'unknown';
   }
 

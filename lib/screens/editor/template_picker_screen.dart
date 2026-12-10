@@ -44,6 +44,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
     super.dispose();
   }
 
+  @override
   void initState() {
     super.initState();
     unawaited(_loadProjectNamespace());
