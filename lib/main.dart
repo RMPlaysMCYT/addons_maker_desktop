@@ -382,44 +382,57 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                   ),
                                 ),
-
                             const SizedBox(height: 24),
-                            Row(
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 16,
+                              runSpacing: 12,
                               children: [
-                                Text(
-                                  isMac
-                                      ? '⌘+O  Open Project   •   ⌘+N  New Project'
-                                      : 'Ctrl+O  Open Project   •   Ctrl+N  New Project',
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-
-                                const SizedBox(width: 8),
-
-                                Text(
-                                  'Version $_appVersion',
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                                Expanded(flex: 1, child: Container()),
-                                FButton(
-                                  prefix: const Icon(Icons.settings),
-                                  onPress: () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => SettingsScreen(),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(
+                                      isMac
+                                          ? '⌘+O  Open Project   •   ⌘+N  New Project'
+                                          : 'Ctrl+O  Open Project   •   Ctrl+N  New Project',
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(fontSize: 12),
                                     ),
-                                  ),
-                                  child: const Text('Settings'),
+                                    Text(
+                                      'Version $_appVersion',
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 8),
-                                FButton(
-                                  prefix: const Icon(Icons.info),
-                                  onPress: _aboutScreen,
-                                  child: const Text('About'),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    FButton(
+                                      prefix: const Icon(Icons.settings),
+                                      onPress: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              SettingsScreen(),
+                                        ),
+                                      ),
+                                      child: const Text('Settings'),
+                                    ),
+                                    FButton(
+                                      prefix: const Icon(Icons.info),
+                                      onPress: _aboutScreen,
+                                      child: const Text('About'),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

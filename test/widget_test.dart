@@ -44,6 +44,41 @@ void main() {
 
       await tester.pumpWidget(const Application());
       await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      expect(
+        find.text('Minecraft Addons Maker Ultimate'),
+        findsOneWidget,
+      );
+
+      expect(
+        find.text('Pick up the project where you left off.'),
+        findsOneWidget,
+      );
+
+      expect(find.text('Open Project'), findsOneWidget);
+      expect(find.text('New Project'), findsOneWidget);
+      expect(find.text('Recent Projects'), findsOneWidget);
+      expect(find.text('No recent projects found.'), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('About'), findsOneWidget);
+      expect(find.text('Version 0.2.0+1'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'renders the project welcome screen in a narrow window',
+    (WidgetTester tester) async {
+      // Simulate a resized desktop window.
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(640, 800);
+
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const Application());
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
 
       expect(
         find.text('Minecraft Addons Maker Ultimate'),
