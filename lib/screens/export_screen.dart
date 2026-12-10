@@ -60,15 +60,29 @@ class _ExportScreenState extends State<ExportScreen> {
   }
 
   Future<void> _selectDirectory() async {
-    final selected = await FilePicker.getDirectoryPath(
-      dialogTitle: 'Select export destination',
-    );
+    try {
+      final uri = await FilePicker.pickDirectory(
+        dialogTitle: 'Select export destination',
+      );
 
-    if (!mounted || selected == null) return;
+      if (!mounted || uri == null) return;
 
-    setState(() {
-      _directoryController.text = selected;
-    });
+      if (uri.scheme != 'file') {
+        throw UnsupportedError('Only local filesystem folders are supported.');
+      }
+
+      final directory = uri.toFilePath();
+
+      setState(() {
+        _directoryController.text = directory;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Unable to select directory: $e')));
+    }
   }
 
   Future<void> _exportProject() async {

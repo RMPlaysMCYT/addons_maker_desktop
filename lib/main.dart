@@ -199,13 +199,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _pickProject() async {
     try {
-      final path = await FilePicker.getDirectoryPath(
+      final uri = await FilePicker.pickDirectory(
         dialogTitle: 'Open Minecraft Bedrock Project',
       );
 
-      if (path == null || !mounted) return;
+      if (uri == null || !mounted) return;
 
-      await _openProject(path);
+      if (uri.scheme != 'file') {
+        throw UnsupportedError('Only local filesystem folders are supported.');
+      }
+
+      await _openProject(uri.toFilePath());
     } catch (e) {
       await _showError('Cannot select project: $e');
     }

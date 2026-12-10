@@ -97,11 +97,17 @@ class _CreateProjectScreenState extends State<CreateProjectScreen> {
 
   Future<void> _selectFolder() async {
     try {
-      final directory = await FilePicker.getDirectoryPath(
+      final uri = await FilePicker.pickDirectory(
         dialogTitle: 'Choose projects directory',
       );
 
-      if (!mounted || directory == null) return;
+      if (!mounted || uri == null) return;
+
+      if (uri.scheme != 'file') {
+        throw UnsupportedError('Only local filesystem folders are supported.');
+      }
+
+      final directory = uri.toFilePath();
 
       setState(() {
         _parent.text = directory;
@@ -562,34 +568,38 @@ class _CreateProjectScreenState extends State<CreateProjectScreen> {
                             'External compiler prerequisite: ${_framework.executable}',
                             style: TextStyle(fontWeight: FontWeight.w600),
                           ),
-                          RadioListTile<PrerequisiteChoice>(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text(
-                              'Install / view official instructions',
+                          RadioGroup<PrerequisiteChoice>(
+                            groupValue: _choice,
+                            onChanged: (value) {
+                              if (_busy || value == null) return;
+                              setState(() => _choice = value);
+                            },
+                            child: Column(
+                              children: [
+                                RadioListTile<PrerequisiteChoice>(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: const Text(
+                                    'Install / view official instructions',
+                                  ),
+                                  value: PrerequisiteChoice.install,
+                                  enabled: !_busy,
+                                ),
+                                RadioListTile<PrerequisiteChoice>(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: const Text(
+                                    'Use an existing executable',
+                                  ),
+                                  value: PrerequisiteChoice.locate,
+                                  enabled: !_busy,
+                                ),
+                                RadioListTile<PrerequisiteChoice>(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: const Text('Skip (configure later)'),
+                                  value: PrerequisiteChoice.skip,
+                                  enabled: !_busy,
+                                ),
+                              ],
                             ),
-                            value: PrerequisiteChoice.install,
-                            groupValue: _choice,
-                            onChanged: _busy
-                                ? null
-                                : (value) => setState(() => _choice = value!),
-                          ),
-                          RadioListTile<PrerequisiteChoice>(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text('Use an existing executable'),
-                            value: PrerequisiteChoice.locate,
-                            groupValue: _choice,
-                            onChanged: _busy
-                                ? null
-                                : (value) => setState(() => _choice = value!),
-                          ),
-                          RadioListTile<PrerequisiteChoice>(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text('Skip (configure later)'),
-                            value: PrerequisiteChoice.skip,
-                            groupValue: _choice,
-                            onChanged: _busy
-                                ? null
-                                : (value) => setState(() => _choice = value!),
                           ),
                           if (_choice == PrerequisiteChoice.install)
                             Align(
