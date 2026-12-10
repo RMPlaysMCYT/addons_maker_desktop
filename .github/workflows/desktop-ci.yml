@@ -11,6 +11,10 @@ on:
         description: Build the experimental Windows setup
         type: boolean
         default: true
+      build_unix_previews:
+        description: Build macOS DMG and Linux RUN development previews (not functional installers)
+        type: boolean
+        default: false
       check_installer_framework:
         description: Compile the Qt installer and uninstaller on all three platforms
         type: boolean
@@ -49,6 +53,20 @@ jobs:
     with:
       source-ref: ci-v1
       artifact-name: desktop-windows-x64
+  package-macos:
+    needs: build-macos
+    if: github.event_name == 'workflow_dispatch' && inputs.build_unix_previews
+    uses: RMPlaysMCYT/AppInstallerDesign/.github/workflows/package-macos.yml@ci-v2
+    with:
+      source-ref: ci-v2
+      artifact-name: desktop-macos
+  package-linux:
+    needs: build-linux
+    if: github.event_name == 'workflow_dispatch' && inputs.build_unix_previews
+    uses: RMPlaysMCYT/AppInstallerDesign/.github/workflows/package-linux.yml@ci-v2
+    with:
+      source-ref: ci-v2
+      artifact-name: desktop-linux-x64
   draft-release:
     needs: [build-windows, build-macos, build-linux, package-windows]
     if: startsWith(github.ref, 'refs/tags/v')
