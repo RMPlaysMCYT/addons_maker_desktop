@@ -8,17 +8,24 @@ on:
   workflow_dispatch:
     inputs:
       build_windows_installer:
-        description: Build the experimental Windows setup
-        type: boolean
-        default: true
-      build_unix_previews:
-        description: Build macOS DMG and Linux RUN development previews (not functional installers)
+        description: Build Windows installer
         type: boolean
         default: false
-      check_installer_framework:
-        description: Compile the Qt installer and uninstaller on all three platforms
+
+      build_macos_installer:
+        description: Build macOS DMG preview
         type: boolean
-        default: true
+        default: false
+
+      build_linux_installer:
+        description: Build Linux RUN preview
+        type: boolean
+        default: false
+
+      check_installer_framework:
+        description: Compile-check the Qt installer framework
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -55,14 +62,15 @@ jobs:
       artifact-name: desktop-windows-x64
   package-macos:
     needs: build-macos
-    if: github.event_name == 'workflow_dispatch' && inputs.build_unix_previews
-    uses: RMPlaysMCYT/AppInstallerDesign/.github/workflows/package-macos.yml@ci-v4
+    if: github.event_name == 'workflow_dispatch' && inputs.build_macos_installer
+    uses: RMPlaysMCYT/AppInstallerDesign/.github/workflows/package-macos.yml@ci-v5
     with:
-      source-ref: ci-v4
+      source-ref: ci-v5
       artifact-name: desktop-macos
+
   package-linux:
     needs: build-linux
-    if: github.event_name == 'workflow_dispatch' && inputs.build_unix_previews
+    if: github.event_name == 'workflow_dispatch' && inputs.build_linux_installer
     uses: RMPlaysMCYT/AppInstallerDesign/.github/workflows/package-linux.yml@ci-v4
     with:
       source-ref: ci-v4
