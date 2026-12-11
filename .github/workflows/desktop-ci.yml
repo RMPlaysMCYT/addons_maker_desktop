@@ -43,29 +43,29 @@ jobs:
   installer-framework-check:
     if: github.event_name == 'workflow_dispatch' && inputs.check_installer_framework
     # Both references must point to the same reviewed installer revision.
-    uses: RMPlaysMCYT/AppInstallerDesign/.github/workflows/framework-ci.yml@ci-v1
+    uses: RMPlaysMCYT/AppInstallerDesign/.github/workflows/framework-ci.yml@ci-v4
     with:
-      source-ref: ci-v1
+      source-ref: ci-v4
   package-windows:
     needs: build-windows
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_windows_installer)
-    uses: RMPlaysMCYT/AppInstallerDesign/.github/workflows/package-windows.yml@ci-v1
+    uses: RMPlaysMCYT/AppInstallerDesign/.github/workflows/package-windows.yml@ci-v4
     with:
-      source-ref: ci-v1
+      source-ref: ci-v4
       artifact-name: desktop-windows-x64
   package-macos:
     needs: build-macos
     if: github.event_name == 'workflow_dispatch' && inputs.build_unix_previews
-    uses: RMPlaysMCYT/AppInstallerDesign/.github/workflows/package-macos.yml@ci-v2
+    uses: RMPlaysMCYT/AppInstallerDesign/.github/workflows/package-macos.yml@ci-v4
     with:
-      source-ref: ci-v2
+      source-ref: ci-v4
       artifact-name: desktop-macos
   package-linux:
     needs: build-linux
     if: github.event_name == 'workflow_dispatch' && inputs.build_unix_previews
-    uses: RMPlaysMCYT/AppInstallerDesign/.github/workflows/package-linux.yml@ci-v2
+    uses: RMPlaysMCYT/AppInstallerDesign/.github/workflows/package-linux.yml@ci-v4
     with:
-      source-ref: ci-v2
+      source-ref: ci-v4
       artifact-name: desktop-linux-x64
   draft-release:
     needs: [build-windows, build-macos, build-linux, package-windows]
