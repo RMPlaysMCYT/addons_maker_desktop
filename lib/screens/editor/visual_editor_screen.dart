@@ -11,19 +11,16 @@ class VisualEditorScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     try {
       final json = jsonDecode(source);
-
       if (json is! Map<String, dynamic>) {
         return const Center(child: Text('Unsupported document structure'));
       }
 
       final entity = json['minecraft:entity'];
-
       if (entity is! Map) {
         return const Center(
           child: Text('Visual editing is not available for this file yet.'),
         );
       }
-
       final description = entity['description'];
       final components = entity['components'];
 
