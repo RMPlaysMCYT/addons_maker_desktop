@@ -416,21 +416,25 @@ class _HomeScreenState extends State<HomeScreen> {
                                   runSpacing: 8,
                                   crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    FButton(
-                                      prefix: const Icon(Icons.settings),
-                                      onPress: () => Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              SettingsScreen(),
+                                    Column(
+                                      children: [
+                                        FButton(
+                                          prefix: const Icon(Icons.settings),
+                                          onPress: () => Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) =>
+                                                  SettingsScreen(),
+                                            ),
+                                          ),
+                                          child: const Text('Settings'),
                                         ),
-                                      ),
-                                      child: const Text('Settings'),
-                                    ),
-                                    FButton(
-                                      prefix: const Icon(Icons.info),
-                                      onPress: _aboutScreen,
-                                      child: const Text('About'),
+                                        FButton(
+                                          prefix: const Icon(Icons.info),
+                                          onPress: _aboutScreen,
+                                          child: const Text('About'),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
