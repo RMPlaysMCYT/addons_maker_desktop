@@ -1,5 +1,7 @@
+import 'package:addons_maker_desktop/theme/light_steel.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:addons_maker_desktop/theme/color_scheme.dart';
 
 part 'colors.dart';
 part 'typography.dart';
@@ -60,5 +62,19 @@ FThemeData get darkTheme {
     icons: icons,
     style: style,
     touch: touch,
+  );
+}
+
+abstract final class AppTheme {
+  static final light = ThemeData(
+    useMaterial3: true,
+    colorScheme: AppColorScheme.light,
+    scaffoldBackgroundColor: AppColorScheme.light.surface,
+  );
+
+  static final dark = ThemeData(
+    useMaterial3: true,
+    colorScheme: AppColorScheme.dark,
+    scaffoldBackgroundColor: AppColorScheme.dark.surface,
   );
 }

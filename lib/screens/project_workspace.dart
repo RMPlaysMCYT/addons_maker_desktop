@@ -25,6 +25,7 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
   final desktop = DesktopToolsSettings.instance;
   final Set<String> _launchingModels = {};
   final List<String> _openTabs = [];
+  final _editorMessengerKey = GlobalKey<ScaffoldMessengerState>();
   String? _activeFile;
   AddonCategory? _selectedCategory;
 
@@ -136,6 +137,22 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
     );
   }
 
+  void _showEditorSnackBar(String message) {
+    final messenger = _editorMessengerKey.currentState;
+
+    messenger?.hideCurrentSnackBar();
+
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 3),
+        showCloseIcon: true,
+      ),
+    );
+  }
+
   bool _navigationPending = false;
 
   Future<bool> _confirmLeaveActive() async {
@@ -219,27 +236,26 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
     });
   }
 
-  Future<void> _openCategory(String name) async {
-    final category = switch (name) {
-      'Blocks' => AddonCategory.blocks,
-      'Items' => AddonCategory.items,
-      'Entities' => AddonCategory.entities,
-      _ => null,
-    };
+Future<void> _openCategory(String name) async {
+  final category = switch (name) {
+    'Blocks' => AddonCategory.blocks,
+    'Items' => AddonCategory.items,
+    'Entities' => AddonCategory.entities,
+    _ => null,
+  };
 
-    if (category == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('$name is not implemented yet')));
-      return;
-    }
-
-    if (!await _confirmLeaveActive() || !mounted) return;
-    setState(() {
-      _selectedCategory = category;
-      _activeFile = null;
-    });
+  if (category == null) {
+    _showEditorSnackBar('$name is not implemented yet');
+    return;
   }
+
+  if (!await _confirmLeaveActive() || !mounted) return;
+
+  setState(() {
+    _selectedCategory = category;
+    _activeFile = null;
+  });
+}
 
   @override
   Widget build(BuildContext context) {
@@ -339,90 +355,97 @@ class _ProjectWorkspaceScreenState extends State<ProjectWorkspaceScreen> {
           const VerticalDivider(width: 1),
 
           Expanded(
-            child: Column(
-              children: [
-                // Tab bar
-                SizedBox(
-                  height:
-                      42.0 *
-                      MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0),
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      // Project Overview tab
-                      TextButton.icon(
-                        onPressed: _showOverview,
-                        icon: const Icon(Icons.home_outlined, size: 16),
-                        label: const Text('Overview'),
-                      ),
+            child: ScaffoldMessenger(
+              key: _editorMessengerKey,
+              child: Scaffold(
+                body: Column(
+                  children: [
+                    // Tab bar
+                    SizedBox(
+                      height:
+                          42.0 *
+                          MediaQuery.textScalerOf(context)
+                              .scale(1)
+                              .clamp(1.0, 2.0),
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          // Project Overview tab
+                          TextButton.icon(
+                            onPressed: _showOverview,
+                            icon: const Icon(Icons.home_outlined, size: 16),
+                            label: const Text('Overview'),
+                          ),
 
-                      for (final file in _openTabs)
-                        Container(
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: 2,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _activeFile == file
-                                ? Theme.of(context)
-                                      .colorScheme
-                                      .surfaceContainerHigh
-                                : null,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              TextButton(
-                                onPressed: () => _selectTab(file),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.description_outlined,
-                                      size: 16,
+                          for (final file in _openTabs)
+                            Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 2,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _activeFile == file
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .surfaceContainerHigh
+                                    : null,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  TextButton(
+                                    onPressed: () => _selectTab(file),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.description_outlined,
+                                          size: 16,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(p.basename(file)),
+                                      ],
                                     ),
-                                    const SizedBox(width: 6),
-                                    Text(p.basename(file)),
-                                  ],
-                                ),
+                                  ),
+
+                                  IconButton(
+                                    tooltip: 'Close tab',
+                                    icon: const Icon(Icons.close, size: 15),
+                                    onPressed: () => _closeTab(file),
+                                  ),
+                                ],
                               ),
+                            ),
+                        ],
+                      ),
+                    ),
 
-                              IconButton(
-                                tooltip: 'Close tab',
-                                icon: const Icon(Icons.close, size: 15),
-                                onPressed: () => _closeTab(file),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
+                    const Divider(height: 1),
+
+                    // Active editor or Project Overview
+                    Expanded(
+                      child: _activeFile != null
+                          ? EditorScreen(
+                              key: ValueKey(_activeFile),
+                              projectPath: root,
+                              filePath: _activeFile!,
+                            )
+                          : _selectedCategory != null
+                          ? TemplatePickerScreen(
+                              key: ValueKey((root, _selectedCategory)),
+                              projectPath: root,
+                              category: _selectedCategory!,
+                              onGenerated: _openSelectedFile,
+                            )
+                          : ProjectOverview(
+                              projectPath: root,
+                              onCategorySelected: _openCategory,
+                            ),
+                    ),
+                  ],
                 ),
-
-                const Divider(height: 1),
-
-                // Active editor or Project Overview
-                Expanded(
-                  child: _activeFile != null
-                      ? EditorScreen(
-                          key: ValueKey(_activeFile),
-                          projectPath: root,
-                          filePath: _activeFile!,
-                        )
-                      : _selectedCategory != null
-                      ? TemplatePickerScreen(
-                          key: ValueKey((root, _selectedCategory)),
-                          projectPath: root,
-                          category: _selectedCategory!,
-                          onGenerated: _openSelectedFile,
-                        )
-                      : ProjectOverview(
-                          projectPath: root,
-                          onCategorySelected: _openCategory,
-                        ),
-                ),
-              ],
+              ),
             ),
           ),
         ],

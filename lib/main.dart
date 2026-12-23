@@ -3,6 +3,7 @@ import 'package:addons_maker_desktop/screens/about_screen.dart';
 import 'package:addons_maker_desktop/screens/create_project_screen.dart';
 import 'package:addons_maker_desktop/screens/project_workspace.dart';
 import 'package:addons_maker_desktop/screens/settings_screen.dart';
+import 'package:addons_maker_desktop/theme/theme.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:addons_maker_desktop/services/recent_projects_service.dart';
@@ -85,9 +86,9 @@ class Application extends StatelessWidget {
           localizationsDelegates: const [
             ...FLocalizations.localizationsDelegates,
           ],
-          theme: material(lightTheme),
-          darkTheme: material(darkTheme),
-          themeMode: settings.themeMode,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemeMode.system,
           debugShowCheckedModeBanner: false,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
@@ -416,23 +417,34 @@ class _HomeScreenState extends State<HomeScreen> {
                                   runSpacing: 8,
                                   crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    Column(
+                                    Row(
                                       children: [
-                                        FButton(
-                                          prefix: const Icon(Icons.settings),
-                                          onPress: () => Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (context) =>
-                                                  SettingsScreen(),
+                                        Wrap(
+                                          spacing: 8,
+                                          runSpacing: 8,
+                                          crossAxisAlignment:
+                                              WrapCrossAlignment.center,
+                                          children: [
+                                            FButton(
+                                              prefix: const Icon(
+                                                Icons.settings,
+                                              ),
+                                              onPress: () => Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      SettingsScreen(),
+                                                ),
+                                              ),
+                                              child: const Text('Settings'),
                                             ),
-                                          ),
-                                          child: const Text('Settings'),
-                                        ),
-                                        FButton(
-                                          prefix: const Icon(Icons.info),
-                                          onPress: _aboutScreen,
-                                          child: const Text('About'),
+                                            
+                                            FButton(
+                                              prefix: const Icon(Icons.info),
+                                              onPress: _aboutScreen,
+                                              child: const Text('About'),
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ),
