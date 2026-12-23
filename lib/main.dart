@@ -28,6 +28,7 @@ class Application extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = AppSettings.instance;
+
     return ListenableBuilder(
       listenable: settings,
       builder: (context, _) {
@@ -36,73 +37,128 @@ class Application extends StatelessWidget {
           TargetPlatform.iOS,
           TargetPlatform.fuchsia,
         }.contains(defaultTargetPlatform);
-        final (lightBase, darkBase) = touch
-            ? (FTheme.neutral.light.touch, FTheme.neutral.dark.touch)
-            : (FTheme.neutral.light.desktop, FTheme.neutral.dark.desktop);
-        FThemeData customize(FThemeData base) {
-          final scheme = ColorScheme.fromSeed(
+
+        // Material UI theme using Light Steel
+        // and the user's selected accent.
+        ThemeData material(ThemeData base) {
+          final accent = ColorScheme.fromSeed(
             seedColor: Color(settings.accent),
-            brightness: base.colors.brightness,
+            brightness: base.brightness,
           );
-          return FThemeData(
-            touch: touch,
-            colors: base.colors.copyWith(
-              primary: scheme.primary,
-              primaryForeground: scheme.onPrimary,
-            ),
-            typography: settings.uiFont == 'Default'
-                ? base.typography
-                : base.typography.copyWith(
-                    body: FTypeface.inherit(
-                      colors: base.colors,
-                      touch: touch,
-                      fontFamily: settings.uiFont,
-                    ),
-                    display: FTypeface.inherit(
-                      colors: base.colors,
-                      touch: touch,
-                      fontFamily: settings.uiFont,
-                    ),
-                  ),
+
+          final scheme = base.colorScheme.copyWith(
+            primary: accent.primary,
+            onPrimary: accent.onPrimary,
+            primaryContainer: accent.primaryContainer,
+            onPrimaryContainer: accent.onPrimaryContainer,
+          );
+
+          return ThemeData(
+            useMaterial3: true,
+            colorScheme: scheme,
+            scaffoldBackgroundColor: scheme.surface,
+            fontFamily: settings.uiFont == 'Default' ? null : settings.uiFont,
           );
         }
 
-        final lightTheme = customize(lightBase);
-        final darkTheme = customize(darkBase);
-        ThemeData material(FThemeData data) {
-          final theme = data.toApproximateMaterialTheme();
-          return settings.uiFont == 'Default'
-              ? theme
-              : theme.copyWith(
-                  textTheme: theme.textTheme.apply(fontFamily: settings.uiFont),
-                  primaryTextTheme: theme.primaryTextTheme.apply(
-                    fontFamily: settings.uiFont,
-                  ),
-                );
+        final materialLight = material(AppTheme.light);
+        final materialDark = material(AppTheme.dark);
+
+        // Match ForUI to the Material color scheme.
+        FThemeData forui(ThemeData materialTheme) {
+          final scheme = materialTheme.colorScheme;
+
+          final base = scheme.brightness == Brightness.dark
+              ? (touch
+                    ? FTheme.neutral.dark.touch
+                    : FTheme.neutral.dark.desktop)
+              : (touch
+                    ? FTheme.neutral.light.touch
+                    : FTheme.neutral.light.desktop);
+
+          final colors = FColors(
+            brightness: scheme.brightness,
+            systemOverlayStyle: base.colors.systemOverlayStyle,
+            barrier: base.colors.barrier,
+
+            background: scheme.surface,
+            foreground: scheme.onSurface,
+
+            primary: scheme.primary,
+            primaryForeground: scheme.onPrimary,
+
+            secondary: scheme.surfaceContainer,
+            secondaryForeground: scheme.onSurface,
+
+            muted: scheme.surfaceContainer,
+            mutedForeground: scheme.onSurfaceVariant,
+
+            destructive: scheme.error,
+            destructiveForeground: scheme.onError,
+
+            error: scheme.error,
+            errorForeground: scheme.onError,
+
+            card: scheme.surfaceContainerLowest,
+            border: scheme.outlineVariant,
+          );
+
+          final font = settings.uiFont == 'Default'
+              ? FTypeface.defaultFontFamily
+              : settings.uiFont;
+
+          return FThemeData(
+            touch: touch,
+            colors: colors,
+            typography: base.typography.copyWith(
+              body: FTypeface.inherit(
+                colors: colors,
+                touch: touch,
+                fontFamily: font,
+              ),
+              display: FTypeface.inherit(
+                colors: colors,
+                touch: touch,
+                fontFamily: font,
+              ),
+            ),
+          );
         }
+
+        final foruiLight = forui(materialLight);
+        final foruiDark = forui(materialDark);
 
         return MaterialApp(
           supportedLocales: FLocalizations.supportedLocales,
           localizationsDelegates: const [
             ...FLocalizations.localizationsDelegates,
           ],
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
-          themeMode: ThemeMode.system,
+
+          theme: materialLight,
+          darkTheme: materialDark,
+
+          // Respect the user's saved preference.
+          themeMode: settings.themeMode,
+
           debugShowCheckedModeBanner: false,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(
-                MediaQuery.textScalerOf(context).scale(1) * settings.textScale,
+
+          builder: (context, child) {
+            final isDark = Theme.brightnessOf(context) == Brightness.dark;
+
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(
+                  MediaQuery.textScalerOf(context).scale(1) *
+                      settings.textScale,
+                ),
               ),
-            ),
-            child: FTheme(
-              data: Theme.brightnessOf(context) == Brightness.light
-                  ? lightTheme
-                  : darkTheme,
-              child: FToaster(child: FTooltipGroup(child: child!)),
-            ),
-          ),
+              child: FTheme(
+                data: isDark ? foruiDark : foruiLight,
+                child: FToaster(child: FTooltipGroup(child: child!)),
+              ),
+            );
+          },
+
           home: const HomeScreen(),
         );
       },
@@ -438,7 +494,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                               ),
                                               child: const Text('Settings'),
                                             ),
-                                            
+
                                             FButton(
                                               prefix: const Icon(Icons.info),
                                               onPress: _aboutScreen,
