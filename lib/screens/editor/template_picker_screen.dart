@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
-
 import '../../models/addon_tempate.dart';
 import '../../services/template_generator.dart';
 

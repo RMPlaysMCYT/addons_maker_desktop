@@ -9,7 +9,6 @@ FTypography _typography({required FColors colors, required bool touch}) =>
       body: _body(colors: colors, touch: touch),
     );
 
-/// The typographical tokens used for prominent text such as headings.
 FTypeface _display({
   required FColors colors,
   required bool touch,
