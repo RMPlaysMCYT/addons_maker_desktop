@@ -66,8 +66,6 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
   void dispose() {
     _validationTimer?.cancel();
     widget.controller.removeListener(_onEditorChanged);
-    // The workspace owns widget.controller. Do not dispose it here,
-    // including through CodeLineEditingControllerDelegate.dispose().
     _editorFocusNode.dispose();
     super.dispose();
   }
@@ -90,7 +88,6 @@ class _RawEditorScreenState extends State<RawEditorScreen> {
     _lastObservedText = text;
     _validationTimer?.cancel();
 
-    // Hide outdated diagnostics while the user is editing.
     if (!_validationPending || _syntaxIssue != null) {
       setState(() {
         _validationPending = true;
